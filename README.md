@@ -68,3 +68,8 @@ https://madewithreactjs.com/react-fullpage
 https://github.com/alvarotrigo/react-fullpage
 npm install @fullpage/react-fullpage
 cant find installation folder in node modules -- removeing
+
+CHECKOUT THIS ----> Scroll snapping
+https://www.npmjs.com/package/scroll-snap
+https://css-tricks.com/practical-css-scroll-snapping/
+https://codepen.io/maxakohler/pen/ZjrOpx

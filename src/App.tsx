@@ -4,8 +4,8 @@ import AwesomeSlider from 'react-awesome-slider';
 import 'react-awesome-slider/dist/styles.css';
 
 
-import logo from './logo.svg';
-import './App.css';
+import logo from './assets/logo.svg';
+import './styles/app.scss';
 
 function App() {
   //Remove and remove anything unneccesary
@@ -29,6 +29,7 @@ function App() {
 
   return (
     <> 
+      {reactApp}
       {reactApp}
       <AwesomeSlider>
         <div>1</div>
