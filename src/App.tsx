@@ -6,6 +6,7 @@ import 'react-awesome-slider/dist/styles.css';
 
 import logo from './assets/logo.svg';
 import './styles/app.scss';
+import Main from './components/main';
 
 function App() {
   //Remove and remove anything unneccesary
@@ -29,6 +30,7 @@ function App() {
 
   return (
     <> 
+      <Main />
       {reactApp}
       {reactApp}
       <AwesomeSlider>
