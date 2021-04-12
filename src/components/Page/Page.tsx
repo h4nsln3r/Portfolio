@@ -1,16 +1,22 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
-import { ReactLogo } from '../ReactLogo/ReactLogo';
+import * as React from "react";
+import { useState } from "react";
+import "./page.scss";
 
-
-
-export const Page = () => {
-    return(
-        <div className="page">
-
-            <ReactLogo />
-            
-
-        </div>
-    )
+export interface Props {
+  children?: React.ReactNode;
+  title: string;
+  color?: string;
+  width?: number;
 }
+
+export default ({ width, children, color = "gray" }: Props) => {
+  console.log("children", children);
+  return (
+    <div
+      className="page"
+      style={{ backgroundColor: `${color}`, width: `${width && width}px` }}
+    >
+      {children}
+    </div>
+  );
+};
