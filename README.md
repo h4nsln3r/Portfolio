@@ -77,3 +77,10 @@ CHECKOUT THIS ----> Scroll snapping
 https://www.npmjs.com/package/scroll-snap
 https://css-tricks.com/practical-css-scroll-snapping/
 https://codepen.io/maxakohler/pen/ZjrOpx
+
+Now testing:
+https://www.react-reveal.com/
+https://www.npmjs.com/package/react-reveal
+
+plain js reveal js
+https://www.youtube.com/watch?v=QSX1yinDZx4
