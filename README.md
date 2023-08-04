@@ -1,13 +1,3 @@
-# Portfolio
-
-# 2021 Portfolio
-
-Inspo
-
-- https://gfycat.com/untidyelasticaustralianshelduck
-
----
-
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
@@ -16,7 +6,7 @@ This project was bootstrapped with [Create React App](https://github.com/faceboo
 
 In the project directory, you can run:
 
-### `yarn start`
+### `npm start`
 
 Runs the app in the development mode.\
 Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
@@ -24,12 +14,12 @@ Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 The page will reload if you make edits.\
 You will also see any lint errors in the console.
 
-### `yarn test`
+### `npm test`
 
 Launches the test runner in the interactive watch mode.\
 See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
 
-### `yarn build`
+### `npm run build`
 
 Builds the app for production to the `build` folder.\
 It correctly bundles React in production mode and optimizes the build for the best performance.
@@ -39,7 +29,7 @@ Your app is ready to be deployed!
 
 See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
 
-### `yarn eject`
+### `npm run eject`
 
 **Note: this is a one-way operation. Once you `eject`, you can’t go back!**
 
@@ -55,32 +45,29 @@ You can learn more in the [Create React App documentation](https://facebook.gith
 
 To learn React, check out the [React documentation](https://reactjs.org/).
 
-## Personal notes
 
-- Fullpage site with animated animations.
-  "The best" blogpost https://morioh.com/p/b6765e96663f
-  Testing nr 2: https://github.com/rcaferati/react-awesome-slider
-  - React Slider / Animation page slider
-    - Testing: https://www.npmjs.com/package/page-slider-react
-      - 5 weekly downloads =? bad
-      - Looks good -> https://fullpage.caferati.me/page-two
+#Start
 
-Testing more of a slider vertical
-Fullpage slider -- vertical
-https://madewithreactjs.com/react-fullpage
 
-https://github.com/alvarotrigo/react-fullpage
-npm install @fullpage/react-fullpage
-cant find installation folder in node modules -- removeing
 
-CHECKOUT THIS ----> Scroll snapping
-https://www.npmjs.com/package/scroll-snap
-https://css-tricks.com/practical-css-scroll-snapping/
-https://codepen.io/maxakohler/pen/ZjrOpx
 
-Now testing:
-https://www.react-reveal.com/
-https://www.npmjs.com/package/react-reveal
 
-plain js reveal js
-https://www.youtube.com/watch?v=QSX1yinDZx4
+
+
+
+Background animation done
+https://www.youtube.com/watch?v=fBRzD6dwJfw
+- Gradient 
+good  css tech
+https://www.youtube.com/kepowob
+glowing button: https://www.youtube.com/watch?v=6xNcXwC6ikQ done
+check - https://www.youtube.com/watch?v=3LlLkapKw6Q
+check this - Button phover effect
+https://www.youtube.com/watch?v=6xNcXwC6ikQ
+
+check this to man¨
+animated background
+https://www.youtube.com/watch?v=wuUSVEcK-kM
+
+is this something?
+https://www.udemy.com/course/css-hover-animation-effects-from-beginners-to-expert/?referralCode=90A9FFA7990A4491CF8D
