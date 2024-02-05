@@ -1,7 +1,3 @@
-$fourUBackground: url('../../assets/avatar.jpg'); // Replace with actual path
-$aboutBackground: url('../../assets/avatar2.jpg'); // Replace with actual path
-$projectsBackground: url('path-to-projects-background-image.jpg'); // Replace with actual path
-$atmBackground: url('path-to-atm-background-image.jpg'); // Replace with actual path
 
 
 .container {
@@ -11,103 +7,40 @@ $atmBackground: url('path-to-atm-background-image.jpg'); // Replace with actual 
     height: 100vh
   }
 
-.item {
-    flex: 1 0 49%;
-    margin: 5px;
-    height: 49vh;
+
+
+  .nav{
+
     cursor: pointer;
+
+    &__bullseye {
     position: absolute;
-    background-color: blue;
-    border-radius: 4px;
-    transition: all 1000ms;
-    width: 50%;
-    height: 50vh;
-
-    &:hover{
-        z-index: 1;
-    }
-
-    &--open {
-        transition: all 1000ms;
-        height: 140vh;
-        margin: 10px;
-        width: 99vw;
-        background-size: cover; 
-        &:hover{
-            margin: 5px;
-            
-            background-color: blue !important;
-        }
-    
-    }
-
-    &--closed {
-       display: none;
-    }
-
-    &__4u {
-        margin-bottom: 2.5px;
-        left: 0;
-        top: 0;
-        background-image: $fourUBackground;
-        background-size: cover;      // Stretch the image to cover the entire element
-    background-repeat: no-repeat; // Prevent image repetition
-        &:hover{
-            background-color: yellow;
-        }
-    }
-
-    &__about {
-        right: 0;
-        top: 0;
-        margin-bottom: 2.5px;
-        background-image: $aboutBackground;
-        background-size: 25%;
-    // Stretch the image to cover the entire element
-    background-repeat: no-repeat; // Prevent image repetition
-        &:hover{
-            background-color: green;
-        }
-    }
-
-    &__projects {
-        right: 0;
-        bottom: 0;
-
-        margin-top: 2.5px;
-        &:hover{
-         
-            background-color: violet;
-        }
-    }
-    
-    &__atm {
-        left: 0;
-        bottom: 0;
-        margin-top: 2.5px;
-        &:hover{
-            background-color: red;
-        }
-    }
-  }
-
-  .nav__bullseye {
     padding: 25px;
     background-color: orange;
     border-radius: 4pc;
     width: 1em;
-    position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     transition: all 1000ms;
-    cursor: pointer;
-   
-        &:hover{
-            padding: 22px;
-            background-color: red;
-        }
-    
+    z-index: 1;
+    }
+
+    &__cross{
+        position: fixed;
+        padding: 25px;
+        background-color: orange;
+        border-radius: 4pc;
+        width: 1em;
+        top: 5px;
+        right: 10px;
+        z-index: 1;
+    }
+
+    &:hover{
+        padding: 22px;
+        background-color: red;
+    }
   }
 
   

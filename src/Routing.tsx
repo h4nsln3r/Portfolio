@@ -6,15 +6,11 @@ import Container from './components/Layout/Container';
 import store, { sagaMiddleware, persistor } from './store';
 import sagas from './store';
 import Init from './pages/init';
-import StartPage from './pages/startpage/StartPage';
+import StartPage from './pages/startpage/';
 import ErrorPage from './pages/errorpage/ErrorPage';
 import './styles/main.scss';
 import './styles/variables.scss';
 import TestPage from './pages/testpage/TestPage';
-
-interface Props {
-}
-
 
 export const PATHS = {
   // TODO
@@ -24,6 +20,10 @@ export const PATHS = {
   ERRORPAGE: '/error'
 };
 
+
+
+interface Props {
+}
 // sagaMiddleware.run(sagas);
 
 const Routing = ({ }: Props) => { // Here
