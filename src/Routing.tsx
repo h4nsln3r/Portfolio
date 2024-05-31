@@ -1,56 +1,53 @@
-import Helmet from 'react-helmet';
-import { Provider as StoreProvider } from 'react-redux';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { PersistGate } from 'redux-persist/integration/react';
-import Container from './components/Layout/Container';
-import store, { sagaMiddleware, persistor } from './store';
-import sagas from './store';
-import Init from './pages/init';
-import StartPage from './pages/startpage/';
-import ErrorPage from './pages/errorpage/ErrorPage';
-import './styles/main.scss';
-import './styles/variables.scss';
-import TestPage from './pages/testpage/TestPage';
+import Helmet from "react-helmet";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import Start from "./pages/Start";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import Music from "./pages/Music";
+import Live from "./pages/Live";
+import Contact from "./pages/Contact";
+import { useRef } from "react";
 
 export const PATHS = {
-  // TODO
-  INIT: '/init',
-  STARTPAGE: '/',
-  TESTPAGE: '/TESTPAGE',
-  ERRORPAGE: '/error'
+  START: "/totes/",
+  MUSIC: "/totes/music",
+  LIVE: "/totes/live",
+  CONTACT: "/totes/contact",
 };
 
+const Routing = () => {
+  const location = useLocation();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isStartPage = location.pathname === PATHS.START;
+  const isMusicPage = location.pathname === PATHS.MUSIC;
 
-
-interface Props {
-}
-// sagaMiddleware.run(sagas);
-
-const Routing = ({ }: Props) => { // Here
+  console.log("isMusicPage", isMusicPage);
   return (
-    <>
+    <div className="body">
       <Helmet>
-        {/* <title>{t('_DocumentTitle')}</title> */}
-        <title>Hannesoo</title>
+        <title>Totes</title>
       </Helmet>
-
-      <StoreProvider store={store}>
-        <BrowserRouter>
-          <PersistGate loading={null} persistor={persistor}>
-
-            <Routes>
-              <Route path={PATHS.INIT} element={<Init />} />
-              <Route path={PATHS.STARTPAGE} element={<StartPage />} />
-              <Route path={PATHS.TESTPAGE} element={<TestPage />} />
-              <Route path={PATHS.ERRORPAGE} element={<ErrorPage />} />
-              <Route path="*" element={<Navigate replace to={PATHS.ERRORPAGE} />} />
-            </Routes>
-
-          </PersistGate>
-        </BrowserRouter>
-      </StoreProvider>
-    </>
-  )
-}
+      <Header
+        isStartPage={isStartPage}
+        isMusicPage={isMusicPage}
+        containerRef={containerRef}
+      />
+      <Routes>
+        <Route
+          path={PATHS.START}
+          element={<Start containerRef={containerRef} />}
+        />
+        <Route
+          path={PATHS.MUSIC}
+          element={<Music containerRef={containerRef} />}
+        />
+        <Route path={PATHS.LIVE} element={<Live />} />
+        <Route path={PATHS.CONTACT} element={<Contact />} />
+        <Route path="*" element={<Navigate replace to={PATHS.START} />} />
+      </Routes>
+      <Footer />
+    </div>
+  );
+};
 
 export default Routing;
