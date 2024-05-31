@@ -1,5 +1,3 @@
-// import { useEffect, useRef, useState } from "react";
-
 type Props = {};
 
 const CV = ({}: Props) => {
