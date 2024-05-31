@@ -12,9 +12,18 @@ body {
   max-height: 100vh;
 }
 
+.content {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
 .container {
   margin: 10px;
   height: 55vh;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
 }
 
 @media (min-width: 600px) {

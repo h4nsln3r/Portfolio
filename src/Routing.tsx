@@ -9,7 +9,7 @@ import CV from "./pages/CV";
 
 export const PATHS = {
   START: "/portfolio/start",
-  CV: "/portfolio/CV",
+  CV: "/portfolio/cv",
   LETTER: "/portfolio/letter",
   CONTACT: "/portfolio/contact",
 };
@@ -21,13 +21,15 @@ const Routing = () => {
         <title>Portfolio - Hannes Linnér</title>
       </Helmet>
       <Header />
-      <Routes>
-        <Route path={PATHS.START} element={<Start />} />
-        <Route path={PATHS.CV} element={<CV />} />
-        <Route path={PATHS.LETTER} element={<Letter />} />
-        <Route path={PATHS.CONTACT} element={<Contact />} />
-        <Route path="*" element={<Navigate replace to={PATHS.START} />} />
-      </Routes>
+      <main className="content">
+        <Routes>
+          <Route path={PATHS.START} element={<Start />} />
+          <Route path={PATHS.CV} element={<CV />} />
+          <Route path={PATHS.LETTER} element={<Letter />} />
+          <Route path={PATHS.CONTACT} element={<Contact />} />
+          <Route path="*" element={<Navigate replace to={PATHS.START} />} />
+        </Routes>
+      </main>
       <Footer />
     </div>
   );

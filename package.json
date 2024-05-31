@@ -2,7 +2,7 @@
   "homepage": "http://h4nsln3r.github.io/portfolio/",
   "name": "portfolio",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.01",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -35,6 +35,5 @@
     "sass": "^1.75.0",
     "typescript": "^5.2.2",
     "vite": "^5.2.0"
-    
   }
 }
