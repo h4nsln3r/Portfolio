@@ -1,0 +1,42 @@
+@import "../../styles/variables.scss";
+
+.menu {
+  display: flex;
+  width: 100%;
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    li {
+      flex: 1;
+      text-align: center;
+      a {
+        text-decoration: none;
+        color: $accent-color;
+        font-weight: bold;
+        padding: 12px 28px;
+        &:hover {
+          color: $primary-color;
+        }
+      }
+    }
+  }
+}
+
+@media (min-width: 600px) {
+  .menu {
+    ul {
+      justify-content: flex-end;
+
+      li {
+        flex: unset;
+        a {
+        }
+      }
+    }
+  }
+}
