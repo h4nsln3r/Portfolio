@@ -3,9 +3,12 @@
 
 const Start = () => {
   return (
-    <div className="container">
-      Start
+    <div className="container container--border">
       {/* <BackgroundBalls /> */}
+      <div className="box"></div>
+      <div className="box"></div>
+      <div className="box"></div>
+      <div className="box"></div>
     </div>
   );
 };

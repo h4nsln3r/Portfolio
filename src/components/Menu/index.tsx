@@ -13,7 +13,7 @@ const Menu = () => {
           <Link to={PATHS.LETTER}>LETTER</Link>
         </li>
         <li>
-          <Link to={PATHS.CONTACT}>CONTACT</Link>
+          <Link to={PATHS.PROJECTS}>PROJECTS</Link>
         </li>
       </ul>
     </nav>
