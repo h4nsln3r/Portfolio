@@ -1,14 +1,11 @@
 // import { useEffect, useRef, useState } from "react";
+// import BackgroundBalls from "../../components/BackgroundBalls";
 
-import BackgroundBalls from "../../components/BackgroundBalls";
-
-type Props = {};
-
-const Start = ({}: Props) => {
+const Start = () => {
   return (
     <div className="container">
       Start
-      <BackgroundBalls />
+      {/* <BackgroundBalls /> */}
     </div>
   );
 };
