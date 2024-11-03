@@ -11,6 +11,7 @@ export const PATHS = {
   START: "/portfolio/start",
   CV: "/portfolio/cv",
   LETTER: "/portfolio/letter",
+  PROJECTS: "/portfolio/projects",
   CONTACT: "/portfolio/contact",
 };
 
@@ -25,6 +26,7 @@ const Routing = () => {
         <Routes>
           <Route path={PATHS.START} element={<Start />} />
           <Route path={PATHS.CV} element={<CV />} />
+          <Route path={PATHS.LETTER} element={<Letter />} />
           <Route path={PATHS.LETTER} element={<Letter />} />
           <Route path={PATHS.CONTACT} element={<Contact />} />
           <Route path="*" element={<Navigate replace to={PATHS.START} />} />
