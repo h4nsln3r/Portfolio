@@ -1,20 +1,17 @@
-import { Link } from "react-router-dom";
-import { PATHS } from "../../Routing";
-import Menu from "../Menu";
-
 import "./header.scss";
 
-export type Props = {};
-
-const Header = ({}: Props) => {
+const Header = () => {
   return (
     <header className="header">
-      <div className="header__title">
-        <Link to={PATHS.START}>
-          <h1 className="title">Hannes Linnér</h1>
-        </Link>
+      <div className="header__brand">
+        <p className="header__eyebrow">Portfolio 2026</p>
+        <h1 className="header__title">Hannes Linnér</h1>
       </div>
-      <Menu />
+      <nav className="header__nav" aria-label="Main navigation">
+        <a href="#work">Projekt</a>
+        <a href="#about">Om mig</a>
+        <a href="#contact">Kontakt</a>
+      </nav>
     </header>
   );
 };

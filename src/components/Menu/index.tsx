@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-import { PATHS } from "../../Routing";
 import "./menu.scss";
 
 const Menu = () => {
@@ -7,13 +5,13 @@ const Menu = () => {
     <nav className="menu">
       <ul>
         <li>
-          <Link to={PATHS.CV}>CV</Link>
+          <a href="#work">Projekt</a>
         </li>
         <li>
-          <Link to={PATHS.LETTER}>LETTER</Link>
+          <a href="#about">Om mig</a>
         </li>
         <li>
-          <Link to={PATHS.PROJECTS}>PROJECTS</Link>
+          <a href="#contact">Kontakt</a>
         </li>
       </ul>
     </nav>

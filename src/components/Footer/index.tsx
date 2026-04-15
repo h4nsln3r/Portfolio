@@ -1,23 +1,13 @@
-import { Link } from "react-router-dom";
-import { PATHS } from "../../Routing";
-import SocialMediaGroup from "../Icons/SocialMediaGroup";
-
 import "./footer.scss";
 
 const Footer = () => {
+  const currentYear = new Date().getFullYear();
+
   return (
     <footer className="footer">
-      <div className="footer__col">
-        <SocialMediaGroup />
-      </div>
-      <div className="footer__col">
-        <Link className="footer__contact" to={PATHS.CONTACT}>
-          CONTACT
-        </Link>
-      </div>
-      <div className="footer__col">
-        <p className="footer__co">hannes.linner@gmail.com</p>
-      </div>
+      <p>Byggd med React + TypeScript + SCSS + Vite</p>
+      <a href="mailto:hannes.linner@gmail.com">hannes.linner@gmail.com</a>
+      <p>© {currentYear} Hannes Linnér</p>
     </footer>
   );
 };

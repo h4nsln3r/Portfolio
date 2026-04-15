@@ -1,56 +1,66 @@
 @import "../../styles/variables.scss";
 
-// Header styles
 .header {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
   align-items: center;
-  padding: 0 0px;
-  margin-top: 10px;
-  &__title {
-    h1 {
-      margin-right: 50px;
-      font-size: 3em;
-      color: $primary-color;
-      margin: 0;
-      border: none;
-    }
-  }
-  a {
-    text-decoration: none;
+  padding: 2rem 1.25rem 1rem;
+
+  &__brand {
+    text-align: center;
   }
 
-  .initvideo {
-    position: absolute;
-    left: 50%;
-    top: 40%;
-    transform: translate(-50%, -40%);
-    &--hide {
-      visibility: hidden;
-    }
-    &--music {
-      left: 80px;
-      top: 150px;
-      transform: translate(-30%, -30%);
+  &__eyebrow {
+    margin: 0;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    color: $muted-color;
+  }
+
+  &__title {
+    margin: 0.4rem 0 0;
+    font-size: clamp(1.9rem, 3vw, 2.6rem);
+    font-weight: 700;
+    color: $text-color;
+    letter-spacing: 0.04em;
+  }
+
+  &__nav {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    a {
+      text-decoration: none;
+      color: $text-color;
+      font-weight: 500;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      transition: all 200ms ease;
+
+      &:hover {
+        border-color: $border-color;
+        background: rgba(255, 255, 255, 0.05);
+        transform: translateY(-1px);
+      }
     }
   }
 }
 
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .header {
-    flex-direction: row;
-    justify-content: space-between;
-    &__title {
-      margin-left: 25px;
+    padding: 2rem 3rem 1rem;
+
+    &__brand {
+      text-align: left;
     }
-    .initvideo {
-      top: 40%;
-      transform: translate(-50%, -40%);
-      &--music {
-        left: 4.5%;
-        top: 11%;
-        transform: translate(-30%, -30%);
-      }
+
+    &__nav {
+      justify-content: flex-end;
     }
   }
 }
