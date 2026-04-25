@@ -1,0 +1,19 @@
+// Luxury / aviation palette inspired by premium charter sites
+$cream: #e8e4dc;
+$ink: #0a0a0c;
+$ink-soft: #1a1816;
+$gold: #c9a962;
+$gold-dim: rgba(201, 169, 98, 0.45);
+$muted: rgba(232, 228, 220, 0.65);
+
+$font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+$font-sans: 'DM Sans', system-ui, sans-serif;
+
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+$header-h: clamp(4rem, 12vw, 7rem);
+
+@mixin section-pad {
+  padding-left: clamp(1.25rem, 5vw, 4rem);
+  padding-right: clamp(1.25rem, 5vw, 4rem);
+}

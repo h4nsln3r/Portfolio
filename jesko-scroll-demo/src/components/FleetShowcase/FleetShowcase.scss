@@ -1,0 +1,122 @@
+@use '../../styles/variables' as *;
+
+.fleet {
+  @include section-pad;
+  position: relative;
+}
+
+.fleet__pin {
+  min-height: 160vh;
+}
+
+.fleet__grid {
+  display: grid;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    min-height: 85vh;
+  }
+}
+
+.fleet__copy {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.fleet__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: $gold;
+  margin: 0 0 1rem;
+}
+
+.fleet__title {
+  font-family: $font-display;
+  font-weight: 500;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: $cream;
+  margin: 0 0 1.25rem;
+}
+
+.fleet__lead {
+  margin: 0 0 2.5rem;
+  max-width: 28rem;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.fleet__specs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(232, 228, 220, 0.12);
+
+    span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.55;
+    }
+
+    strong {
+      font-family: $font-display;
+      font-weight: 500;
+      font-size: 1.15rem;
+      color: $cream;
+    }
+  }
+}
+
+.fleet__visual {
+  position: relative;
+  min-height: clamp(18rem, 55vh, 32rem);
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.fleet__frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(201, 169, 98, 0.2);
+  border-radius: 0.25rem;
+  background: linear-gradient(145deg, #141820 0%, #0a0c10 100%);
+}
+
+.fleet__glow {
+  position: absolute;
+  inset: 20% -20% 10% -20%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(201, 169, 98, 0.28), transparent 65%);
+  filter: blur(2px);
+}
+
+.fleet__code {
+  position: absolute;
+  inset: 12% 10%;
+  margin: 0;
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: clamp(0.65rem, 1.8vw, 0.82rem);
+  line-height: 1.45;
+  color: rgba(232, 228, 220, 0.72);
+  text-align: left;
+  overflow: hidden;
+  will-change: transform;
+
+  code {
+    color: inherit;
+  }
+}
