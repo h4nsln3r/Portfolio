@@ -23,6 +23,8 @@ export function useCvAnimations() {
 
     let lenis: Lenis | null = null;
 
+    let tick: ((time: number) => void) | null = null;
+
     if (!reduced) {
       lenis = new Lenis({
         duration: 1.2,
@@ -33,7 +35,7 @@ export function useCvAnimations() {
 
       lenis.on("scroll", ScrollTrigger.update);
 
-      const tick = (time: number) => lenis!.raf(time * 1000);
+      tick = (time: number) => lenis!.raf(time * 1000);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
     }
@@ -86,7 +88,7 @@ export function useCvAnimations() {
     return () => {
       ctx.revert();
       if (lenis) {
-        gsap.ticker.remove((time: number) => lenis!.raf(time * 1000));
+        if (tick) gsap.ticker.remove(tick);
         lenis.destroy();
       }
       ScrollTrigger.getAll().forEach((st) => st.kill());
