@@ -1,0 +1,714 @@
+@import "../../styles/variables.scss";
+
+// ── Fonts (defined in jesko style) ────────────────────────────────────────────
+$font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+$font-sans: 'DM Sans', 'Inter', system-ui, sans-serif;
+$ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+// ── Root ──────────────────────────────────────────────────────────────────────
+.cv {
+  font-family: $font-sans;
+  padding: 0 0 8rem;
+  -webkit-font-smoothing: antialiased;
+
+  // Pre-hide hero elements so GSAP reveal has no flash
+  [data-hero-reveal] {
+    opacity: 0;
+  }
+
+  [data-reveal] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv [data-hero-reveal],
+  .cv [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+// ── Shared label (micro uppercase like jesko's .label) ───────────────────────
+.cv-label {
+  display: block;
+  font-family: $font-sans;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: $primary-color;
+  margin-bottom: 1.5rem;
+}
+
+// ── Pills ─────────────────────────────────────────────────────────────────────
+.cv-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: $font-sans;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba($text-color, 0.7);
+  text-decoration: none;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid $border-color;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  transition: color 0.3s $ease-expo, border-color 0.3s $ease-expo, background 0.3s $ease-expo;
+
+  &:hover {
+    color: $primary-color;
+    border-color: rgba($primary-color, 0.45);
+    background: rgba($primary-color, 0.06);
+  }
+
+  &--ghost {
+    cursor: default;
+    &:hover {
+      color: rgba($text-color, 0.7);
+      border-color: $border-color;
+      background: rgba(255, 255, 255, 0.03);
+    }
+  }
+}
+
+// ── Tags ─────────────────────────────────────────────────────────────────────
+.cv-tag {
+  display: inline-block;
+  font-family: $font-sans;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba($primary-color, 0.25);
+  background: rgba($primary-color, 0.07);
+  color: $primary-color;
+
+  &--ghost {
+    border-color: $border-color;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba($text-color, 0.65);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HERO
+// ═══════════════════════════════════════════════════════════════════
+.cv-hero {
+  padding: clamp(3rem, 8vh, 6rem) 0 clamp(3rem, 8vh, 5rem);
+  border-bottom: 1px solid $border-color;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 80% 10%, rgba($primary-color, 0.06), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 5% 90%, rgba($accent-color, 0.05), transparent 55%);
+    pointer-events: none;
+  }
+
+  &__layout {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2.5rem;
+    margin-bottom: 2.5rem;
+
+    @media (min-width: 640px) {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+  }
+
+  &__content {
+    flex: 1;
+  }
+
+  &__portrait-wrap {
+    position: relative;
+    flex-shrink: 0;
+    align-self: flex-start;
+    width: clamp(110px, 20vw, 200px);
+    height: clamp(110px, 20vw, 200px);
+
+    @media (min-width: 640px) {
+      align-self: flex-end;
+    }
+  }
+
+  &__portrait-ring {
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(
+      $primary-color 0deg,
+      $accent-color 120deg,
+      rgba($primary-color, 0.3) 240deg,
+      $primary-color 360deg
+    );
+    animation: cv-ring-spin 8s linear infinite;
+    z-index: 0;
+  }
+
+  &__portrait {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    border: 3px solid $secondary-color;
+  }
+
+  &__eyebrow {
+    display: block;
+    font-family: $font-sans;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: $muted-color;
+    margin-bottom: 1.5rem;
+  }
+
+  &__name {
+    font-family: $font-display;
+    font-weight: 500;
+    font-size: clamp(4.5rem, 13vw, 9rem);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    color: $text-color;
+    margin: 0 0 1.75rem;
+
+    em {
+      font-style: italic;
+      background: linear-gradient(110deg, $text-color 10%, $primary-color 60%, $accent-color 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  }
+
+  &__sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-bottom: 2rem;
+  }
+
+  &__role {
+    font-family: $font-sans;
+    font-size: clamp(0.85rem, 1.5vw, 1rem);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: $text-color;
+  }
+
+  &__sep {
+    color: $muted-color;
+    opacity: 0.5;
+  }
+
+  &__location {
+    font-family: $font-sans;
+    font-size: 0.85rem;
+    color: $muted-color;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__pulse {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $primary-color;
+    box-shadow: 0 0 8px rgba($primary-color, 0.8);
+    animation: cv-pulse 2.2s ease-in-out infinite;
+  }
+
+  &__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+
+  &__rule {
+    height: 1px;
+    background: linear-gradient(90deg, $primary-color, rgba($accent-color, 0.6), transparent 70%);
+    opacity: 0.5;
+  }
+}
+
+@keyframes cv-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
+}
+
+@keyframes cv-ring-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-hero__portrait-ring { animation: none; }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// MANIFESTO  (summary, jesko-Manifesto style)
+// ═══════════════════════════════════════════════════════════════════
+.cv-manifesto {
+  padding: clamp(4rem, 10vh, 7rem) 0;
+
+  &__headline {
+    font-family: $font-display;
+    font-weight: 500;
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: $text-color;
+    margin: 0 0 2rem;
+
+    span { display: block; }
+
+    em {
+      font-style: italic;
+      color: $primary-color;
+    }
+  }
+
+  &__body {
+    max-width: 40rem;
+
+    p {
+      margin: 0 0 1.1rem;
+      font-size: 1rem;
+      line-height: 1.75;
+      color: rgba($text-color, 0.65);
+
+      &:last-child { margin: 0; }
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EXPERIENCE
+// ═══════════════════════════════════════════════════════════════════
+.cv-exp {
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+
+  &__card {
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.03) 0%, transparent 55%);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    transition: border-color 0.4s $ease-expo;
+
+    &:hover {
+      border-color: rgba($primary-color, 0.3);
+    }
+  }
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid $border-color;
+  }
+
+  &__title {
+    font-family: $font-display;
+    font-weight: 500;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    letter-spacing: -0.02em;
+    color: $text-color;
+    margin: 0 0 0.3rem;
+  }
+
+  &__company {
+    font-family: $font-sans;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $accent-color;
+    margin: 0;
+  }
+
+  &__period {
+    font-family: $font-sans;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: $muted-color;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid $border-color;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    white-space: nowrap;
+  }
+
+  &__intro {
+    margin: 0 0 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: rgba($text-color, 0.65);
+    max-width: 44rem;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    li {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: rgba($text-color, 0.6);
+      padding-left: 1.2rem;
+      position: relative;
+
+      &::before {
+        content: "—";
+        position: absolute;
+        left: 0;
+        color: rgba($primary-color, 0.5);
+        font-size: 0.75rem;
+      }
+    }
+  }
+
+  &__tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $border-color;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SKILLS (feature-grid style)
+// ═══════════════════════════════════════════════════════════════════
+.cv-skills {
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+  }
+
+  &__card {
+    padding: 1.5rem 1.35rem;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.03) 0%, transparent 55%);
+    transition: border-color 0.4s $ease-expo, transform 0.4s $ease-expo;
+
+    &:hover {
+      border-color: rgba($primary-color, 0.3);
+      transform: translateY(-3px);
+    }
+  }
+
+  &__cat {
+    font-family: $font-display;
+    font-weight: 500;
+    font-size: 1.3rem;
+    letter-spacing: -0.01em;
+    color: $text-color;
+    margin: 0 0 0.85rem;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    li {
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: rgba($text-color, 0.6);
+      padding-left: 0.85rem;
+      position: relative;
+
+      &::before {
+        content: "·";
+        position: absolute;
+        left: 0;
+        color: $primary-color;
+      }
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// MARQUEE  (jesko CityStrip style)
+// ═══════════════════════════════════════════════════════════════════
+.cv-marquee {
+  padding: clamp(2.5rem, 6vh, 4rem) 0;
+  overflow: hidden;
+  border-top: 1px solid $border-color;
+  border-bottom: 1px solid $border-color;
+  margin-bottom: clamp(4rem, 10vh, 7rem);
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+
+  &__track {
+    display: flex;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    width: max-content;
+    animation: cv-marquee 32s linear infinite;
+    font-family: $font-display;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: 400;
+    font-style: italic;
+    color: rgba($text-color, 0.18);
+    white-space: nowrap;
+
+    span {
+      position: relative;
+
+      &::after {
+        content: "·";
+        margin-left: clamp(2rem, 4vw, 3.5rem);
+        color: rgba($primary-color, 0.3);
+      }
+    }
+  }
+}
+
+@keyframes cv-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-marquee__track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    white-space: normal;
+    justify-content: center;
+    row-gap: 0.5rem;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EDUCATION
+// ═══════════════════════════════════════════════════════════════════
+.cv-edu {
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+
+  &__body {
+    max-width: 42rem;
+  }
+
+  &__title {
+    font-family: $font-display;
+    font-weight: 500;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    letter-spacing: -0.02em;
+    color: $text-color;
+    margin: 0 0 1rem;
+  }
+
+  &__text {
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: rgba($text-color, 0.65);
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PROJECTS  (jesko Projects style)
+// ═══════════════════════════════════════════════════════════════════
+.cv-projects {
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1.35rem;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.04) 0%, transparent 55%);
+    transition: border-color 0.4s $ease-expo, transform 0.4s $ease-expo, box-shadow 0.4s $ease-expo;
+
+    &:hover {
+      border-color: rgba($accent-color, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  &__card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+
+    h3 {
+      font-family: $font-display;
+      font-weight: 500;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      color: $text-color;
+      margin: 0;
+    }
+  }
+
+  &__arrow {
+    font-size: 1rem;
+    color: $muted-color;
+    transition: transform 0.3s $ease-expo, color 0.3s $ease-expo;
+  }
+
+  &__card:hover &__arrow {
+    transform: translate(2px, -2px);
+    color: $primary-color;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: rgba($text-color, 0.6);
+    flex: 1;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STRENGTHS + LANGUAGES
+// ═══════════════════════════════════════════════════════════════════
+.cv-bottom {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+
+  @media (min-width: 720px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+}
+
+.cv-strengths {
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  li {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: rgba($text-color, 0.65);
+    padding-left: 1.1rem;
+    position: relative;
+
+    &::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: rgba($primary-color, 0.5);
+      font-size: 0.75rem;
+    }
+  }
+}
+
+.cv-langs {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  &__name {
+    font-family: $font-display;
+    font-weight: 500;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+    color: $text-color;
+  }
+
+  &__level {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $muted-color;
+  }
+
+  &__bar {
+    height: 2px;
+    background: rgba($text-color, 0.08);
+    border-radius: 99px;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, $primary-color, $accent-color);
+      border-radius: 99px;
+    }
+  }
+}

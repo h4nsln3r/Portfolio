@@ -27,6 +27,10 @@
     letter-spacing: 0.04em;
   }
 
+  &__title-link {
+    text-decoration: none;
+  }
+
   &__nav {
     display: flex;
     gap: 0.5rem;
@@ -47,6 +51,12 @@
         background: rgba(255, 255, 255, 0.05);
         transform: translateY(-1px);
       }
+    }
+
+    &-active {
+      border-color: $primary-color !important;
+      color: $primary-color !important;
+      background: rgba(138, 243, 255, 0.08) !important;
     }
   }
 }
