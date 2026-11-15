@@ -38,6 +38,8 @@ a {
 }
 
 .app-shell {
+  position: relative;
+  overflow-x: clip;
   min-height: 100vh;
   display: flex;
   flex-direction: column;

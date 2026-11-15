@@ -1,0 +1,107 @@
+.resume {
+  &__head {
+    padding-bottom: 1.25rem;
+    border-bottom: 2px solid #1d1b26;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    letter-spacing: 0.01em;
+  }
+
+  &__title {
+    margin: 0.2rem 0 0.9rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  &__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.88rem;
+  }
+
+  &__entry {
+    & + & {
+      margin-top: 1.5rem;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    p {
+      margin: 0.4rem 0 0;
+    }
+  }
+
+  &__entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  &__period {
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__bullets {
+    margin: 0.6rem 0 0;
+    padding-left: 1.2rem;
+
+    li + li {
+      margin-top: 0.2rem;
+    }
+  }
+
+  &__tech {
+    font-size: 0.88rem;
+  }
+
+  &__skills {
+    margin: 0;
+
+    > div {
+      display: grid;
+      grid-template-columns: minmax(8rem, 11rem) 1fr;
+      gap: 1rem;
+
+      & + div {
+        margin-top: 0.35rem;
+      }
+    }
+
+    dt {
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__columns {
+    display: grid;
+    gap: 0 2.5rem;
+
+    @media (min-width: 640px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
+
+@media print {
+  .resume__columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}

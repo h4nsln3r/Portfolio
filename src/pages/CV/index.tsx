@@ -1,5 +1,5 @@
 import { useCvAnimations } from "../../hooks/useCvAnimations";
-import portrait from "../../assets/portrait.jfif";
+import portrait from "../../assets/portrait.jpg";
 import "./cv.scss";
 
 const TECH = [

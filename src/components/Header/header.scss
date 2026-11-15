@@ -1,14 +1,38 @@
 @import "../../styles/variables.scss";
 
+$menu-ease: cubic-bezier(0.77, 0, 0.175, 1);
+$toggle-top: 2rem;
+$toggle-right: 1.25rem;
+$toggle-right-wide: 3rem;
+$toggle-size: 3rem;
+
 .header {
   display: flex;
   justify-content: space-between;
   gap: 1.5rem;
   align-items: center;
   padding: 2rem 1.25rem 1rem;
+  min-height: $toggle-size;
+
+  &--overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+
+    .header__brand {
+      visibility: hidden;
+    }
+  }
 
   &__brand {
-    text-align: center;
+    text-align: left;
   }
 
   &__eyebrow {
@@ -30,47 +54,247 @@
   &__title-link {
     text-decoration: none;
   }
+}
+
+/* ── Toggle ─────────────────────────────────────────────────────────────── */
+
+.menu-toggle {
+  position: fixed;
+  top: $toggle-top;
+  right: $toggle-right;
+  z-index: 110;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: $toggle-size;
+  padding: 0 0.5rem 0 1.1rem;
+  border: 1px solid $border-color;
+  border-radius: 999px;
+  background: rgba(9, 8, 19, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: $text-color;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 300ms ease, background 300ms ease, transform 300ms ease;
+
+  &:hover {
+    border-color: rgba(138, 243, 255, 0.5);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary-color;
+    outline-offset: 3px;
+  }
+
+  &__label {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  &__icon {
+    position: relative;
+    display: block;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    transition: background 300ms ease;
+
+    span {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 1.5px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 500ms $menu-ease, opacity 300ms ease, width 400ms $menu-ease;
+
+      &:nth-child(1) {
+        transform: translate(-50%, -50%) translateY(-5px);
+      }
+      &:nth-child(2) {
+        transform: translate(-50%, -50%);
+        width: 10px;
+        margin-left: 2px;
+      }
+      &:nth-child(3) {
+        transform: translate(-50%, -50%) translateY(5px);
+      }
+    }
+  }
+
+  &:hover &__icon span:nth-child(2) {
+    width: 14px;
+    margin-left: 0;
+  }
+
+  &--open {
+    border-color: rgba(138, 243, 255, 0.45);
+    background: rgba(9, 8, 19, 0.3);
+
+    .menu-toggle__icon {
+      background: rgba(138, 243, 255, 0.14);
+
+      span {
+        &:nth-child(1) {
+          transform: translate(-50%, -50%) rotate(45deg);
+        }
+        &:nth-child(2) {
+          opacity: 0;
+          transform: translate(-50%, -50%) scaleX(0);
+        }
+        &:nth-child(3) {
+          transform: translate(-50%, -50%) rotate(-45deg);
+        }
+      }
+    }
+  }
+}
+
+/* ── Overlay ────────────────────────────────────────────────────────────── */
+
+.menu-overlay {
+  --menu-r: 0vmax;
+  --menu-x: calc(100% - #{$toggle-right} - #{$toggle-size} / 2);
+  --menu-y: calc(#{$toggle-top} + #{$toggle-size} / 2);
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(138, 243, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(255, 122, 198, 0.12), transparent 50%),
+    $secondary-color;
+  clip-path: circle(var(--menu-r) at var(--menu-x) var(--menu-y));
+
+  &__glow {
+    position: absolute;
+    inset: auto -20% -40% auto;
+    width: 60vmax;
+    height: 60vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(138, 243, 255, 0.08), transparent 65%);
+    pointer-events: none;
+  }
 
   &__nav {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    justify-content: center;
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 6rem 1.5rem 3rem;
 
-    a {
-      text-decoration: none;
-      color: $text-color;
-      font-weight: 500;
-      padding: 0.5rem 0.9rem;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      transition: all 200ms ease;
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
 
-      &:hover {
-        border-color: $border-color;
-        background: rgba(255, 255, 255, 0.05);
-        transform: translateY(-1px);
+  &__eyebrow,
+  &__footer {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: $muted-color;
+  }
+
+  &__eyebrow {
+    margin-bottom: 1.5rem;
+  }
+
+  &__footer {
+    margin-top: 2.5rem;
+  }
+
+  &__item {
+    overflow: hidden;
+    padding: 0.1em 0;
+  }
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1rem;
+    color: $text-color;
+    text-decoration: none;
+    font-size: clamp(2.2rem, 7vw, 4.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    transform-origin: left bottom;
+    transition: color 300ms ease;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0.05em;
+      height: 2px;
+      background: linear-gradient(90deg, $primary-color, $accent-color);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 500ms $menu-ease;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: $primary-color;
+      outline: none;
+
+      &::after {
+        transform: scaleX(1);
+        transform-origin: left;
       }
     }
 
-    &-active {
-      border-color: $primary-color !important;
-      color: $primary-color !important;
-      background: rgba(138, 243, 255, 0.08) !important;
+    &--active {
+      color: $primary-color;
     }
+  }
+
+  &__num {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: $accent-color;
+    transform: translateY(-1.6em);
+  }
+}
+
+@media print {
+  .menu-toggle,
+  .menu-overlay {
+    display: none !important;
   }
 }
 
 @media (min-width: 768px) {
   .header {
     padding: 2rem 3rem 1rem;
+  }
 
-    &__brand {
-      text-align: left;
-    }
+  .menu-toggle {
+    right: $toggle-right-wide;
+  }
+
+  .menu-overlay {
+    --menu-x: calc(100% - #{$toggle-right-wide} - #{$toggle-size} / 2);
 
     &__nav {
-      justify-content: flex-end;
+      padding: 6rem 3rem 3rem;
     }
   }
 }
