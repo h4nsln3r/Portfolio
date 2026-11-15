@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Html, Line } from "@react-three/drei";
+import { Billboard, Line } from "@react-three/drei";
 import {
   AdditiveBlending,
   BackSide,
@@ -8,6 +8,8 @@ import {
   DoubleSide,
   type Group,
   type Mesh,
+  type MeshBasicMaterial,
+  type RingGeometry,
 } from "three";
 import type { Line2 } from "three-stdlib";
 import type { Planet as PlanetData } from "./bodies";
@@ -23,10 +25,12 @@ type PlanetProps = BodyHandlers & {
   planet: PlanetData;
   system: SystemRefs;
   index: number;
-  showLabels: boolean;
+  interactive: boolean;
 };
 
 const ORBIT_SEGMENTS = 160;
+const PULSE_PERIOD = 5;
+const PULSE_LENGTH = 0.35;
 
 const Planet = ({
   planet,
@@ -34,12 +38,13 @@ const Planet = ({
   index,
   hovered,
   selected,
-  showLabels,
+  interactive,
   onHover,
   onSelect,
 }: PlanetProps) => {
   const anchor = useRef<Group>(null);
   const body = useRef<Mesh>(null);
+  const pulse = useRef<Mesh<RingGeometry, MeshBasicMaterial>>(null);
   const moon = useRef<Group>(null);
   const orbitLine = useRef<Line2>(null);
   const hoverAmount = useRef(0);
@@ -129,6 +134,14 @@ const Planet = ({
     if (moon.current) {
       moon.current.rotation.y = state.clock.elapsedTime * 0.8;
     }
+
+    if (pulse.current) {
+      const cycle = (state.clock.elapsedTime - 3.4 - index * 1.15) / PULSE_PERIOD;
+      const k = cycle < 0 ? 1 : (cycle % 1) / PULSE_LENGTH;
+      const visible = interactive && k < 1 ? 1 - hoverAmount.current : 0;
+      pulse.current.scale.setScalar(planet.size * (1.3 + Math.min(k, 1) * 1.3));
+      pulse.current.material.opacity = visible * (1 - Math.min(k, 1)) * 0.7;
+    }
   });
 
   const handleOver = (event: ThreeEvent<PointerEvent>) => {
@@ -145,8 +158,6 @@ const Planet = ({
     if (event.delta > 6) return;
     onSelect(planet.id);
   };
-
-  const Icon = planet.icon;
 
   return (
     <group rotation={[planet.tilt, 0, planet.tilt * 0.5]}>
@@ -214,19 +225,19 @@ const Planet = ({
           </group>
         )}
 
-        {showLabels && (
-          <Html
-            position={[0, -planet.size - 0.45, 0]}
-            center
-            zIndexRange={[10, 0]}
-            style={{ pointerEvents: "none" }}
-          >
-            <div className={`solar-label ${isHovered ? "is-active" : ""}`}>
-              <Icon aria-hidden />
-              <span>{planet.name}</span>
-            </div>
-          </Html>
-        )}
+        <Billboard>
+          <mesh ref={pulse} raycast={() => null}>
+            <ringGeometry args={[1, 1.05, 96]} />
+            <meshBasicMaterial
+              color={planet.glow}
+              transparent
+              opacity={0}
+              depthWrite={false}
+              blending={AdditiveBlending}
+              toneMapped={false}
+            />
+          </mesh>
+        </Billboard>
       </group>
     </group>
   );

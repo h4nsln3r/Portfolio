@@ -20,6 +20,7 @@ const SolarSystem = () => {
   const [selected, setSelected] = useState<string | null>(null);
 
   const [inFlight, setInFlight] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   const system = useMemo<SystemRefs>(
     () => ({
@@ -72,8 +73,15 @@ const SolarSystem = () => {
   }, []);
 
   useEffect(() => {
-    document.body.style.cursor = hovered && phase === "orbit" ? "pointer" : "";
-  }, [hovered, phase]);
+    if (!dragging) return;
+    const stop = () => setDragging(false);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+  }, [dragging]);
 
   useEffect(() => {
     if (!isFocused) return;
@@ -94,14 +102,22 @@ const SolarSystem = () => {
     return () => window.removeEventListener("keydown", handleKey);
   }, [phase, handleClose]);
 
-  useEffect(() => () => {
-    document.body.style.cursor = "";
-  }, []);
+  const stateClasses = [
+    isFocused && "is-focused",
+    inFlight && "is-in-flight",
+    hovered && isInteractive && "is-hovering",
+    dragging && "is-dragging",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <section
-      className={`solar ${isFocused ? "is-focused" : ""} ${inFlight ? "is-in-flight" : ""}`}
+      className={`solar ${stateClasses}`}
       aria-label="Solsystem"
+      onPointerDown={(event) => {
+        if (event.target instanceof HTMLCanvasElement) setDragging(true);
+      }}
     >
       <Canvas
         className="solar__canvas"
@@ -113,7 +129,7 @@ const SolarSystem = () => {
         <Suspense fallback={null}>
           <Scene
             phase={phase}
-            showLabels={isInteractive}
+            interactive={isInteractive}
             system={system}
             hovered={hovered}
             selected={selected}
@@ -126,12 +142,8 @@ const SolarSystem = () => {
       </Canvas>
 
       <div className="solar__intro">
-        <p className="solar__kicker">Portfolio · 2026</p>
         <h2 className="solar__name">{sun.name}</h2>
         <p className="solar__role">{sun.tagline}</p>
-        <p className="solar__hint">
-          <span className="solar__hint-dot" /> Dra för att snurra · klicka på en planet för att landa
-        </p>
       </div>
 
       <nav className="solar__hud" aria-label="Planeter">

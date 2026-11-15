@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Billboard, Html } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
 import { AdditiveBlending, Color, type Group, type Mesh } from "three";
 import { sun } from "./bodies";
 import type { BodyHandlers, SystemRefs } from "./system";
@@ -10,10 +10,9 @@ export const SUN_RADIUS = 1.5;
 
 type SunProps = BodyHandlers & {
   system: SystemRefs;
-  showLabels: boolean;
 };
 
-const Sun = ({ system, hovered, selected, showLabels, onHover, onSelect }: SunProps) => {
+const Sun = ({ system, hovered, selected, onHover, onSelect }: SunProps) => {
   const anchor = useRef<Group>(null);
   const surface = useRef<Mesh>(null);
   const hoverAmount = useRef(0);
@@ -66,8 +65,6 @@ const Sun = ({ system, hovered, selected, showLabels, onHover, onSelect }: SunPr
     onSelect(sun.id);
   };
 
-  const Icon = sun.icon;
-
   return (
     <group ref={anchor}>
       <mesh
@@ -104,20 +101,6 @@ const Sun = ({ system, hovered, selected, showLabels, onHover, onSelect }: SunPr
           />
         </mesh>
       </Billboard>
-
-      {showLabels && (
-        <Html
-          position={[0, -SUN_RADIUS - 0.55, 0]}
-          center
-          zIndexRange={[10, 0]}
-          style={{ pointerEvents: "none" }}
-        >
-          <div className={`solar-label solar-label--sun ${hovered === sun.id ? "is-active" : ""}`}>
-            <Icon aria-hidden />
-            <span>Om mig</span>
-          </div>
-        </Html>
-      )}
     </group>
   );
 };

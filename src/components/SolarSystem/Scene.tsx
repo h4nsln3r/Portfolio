@@ -16,7 +16,7 @@ const SKY_FOLLOW = 0.85;
 
 type SceneProps = BodyHandlers & {
   phase: Phase;
-  showLabels: boolean;
+  interactive: boolean;
   system: SystemRefs;
   onDiveComplete: () => void;
   onReturnComplete: () => void;
@@ -24,7 +24,7 @@ type SceneProps = BodyHandlers & {
 
 const Scene = ({
   phase,
-  showLabels,
+  interactive,
   system,
   hovered,
   selected,
@@ -64,14 +64,14 @@ const Scene = ({
       <Sparkles count={60} scale={[8, 4, 8]} size={3} speed={0.4} opacity={0.6} color="#ffb347" />
       <ShootingStars />
 
-      <Sun system={system} showLabels={showLabels} {...handlers} />
+      <Sun system={system} {...handlers} />
       {planets.map((planet, index) => (
         <Planet
           key={planet.id}
           planet={planet}
           index={index}
           system={system}
-          showLabels={showLabels}
+          interactive={interactive}
           {...handlers}
         />
       ))}

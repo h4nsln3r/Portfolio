@@ -49,12 +49,6 @@ const Header = () => {
             ease: "power3.out",
           },
           reduced ? 0 : 0.4
-        )
-        .fromTo(
-          "[data-menu-fade]",
-          { autoAlpha: 0, y: 14 },
-          { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" },
-          reduced ? 0 : 0.65
         );
       tlRef.current = tl;
     }, overlay);
@@ -114,9 +108,6 @@ const Header = () => {
     { to: "/brev", label: "Personligt brev" },
   ];
 
-  let index = 0;
-  const number = () => String(++index).padStart(2, "0");
-
   return (
     <header className={`header ${isStart ? "header--overlay" : ""}`}>
       <div className="header__brand">
@@ -135,7 +126,6 @@ const Header = () => {
         aria-controls="main-menu"
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="menu-toggle__label">{open ? "Stäng" : "Meny"}</span>
         <span className="menu-toggle__icon" aria-hidden="true">
           <span />
           <span />
@@ -155,9 +145,6 @@ const Header = () => {
       >
         <div className="menu-overlay__glow" aria-hidden="true" />
         <nav className="menu-overlay__nav" aria-label="Main navigation">
-          <p className="menu-overlay__eyebrow" data-menu-fade>
-            Navigation
-          </p>
           <ul>
             {links.map((l) => (
               <li key={l.href} className="menu-overlay__item">
@@ -168,7 +155,6 @@ const Header = () => {
                   tabIndex={open ? 0 : -1}
                   onClick={close}
                 >
-                  <span className="menu-overlay__num">{number()}</span>
                   {l.label}
                 </a>
               </li>
@@ -183,15 +169,11 @@ const Header = () => {
                   tabIndex={open ? 0 : -1}
                   onClick={close}
                 >
-                  <span className="menu-overlay__num">{number()}</span>
                   {r.label}
                 </NavLink>
               </li>
             ))}
           </ul>
-          <p className="menu-overlay__footer" data-menu-fade>
-            Hannes Linnér — Portfolio 2026
-          </p>
         </nav>
       </div>
     </header>
