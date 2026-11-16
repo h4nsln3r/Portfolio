@@ -149,7 +149,7 @@ export const planets: Planet[] = [
     colors: ["#3c8f4e", "#14321c", "#f4f7fb"],
     glow: "#d5efe0",
     description:
-      "Sjö, skog och berg. Klicka på en topp för att zooma dit och läsa om projektet.",
+      "Sjö, skog och blå fjäll. Klicka på en topp för att zooma dit och läsa om projektet.",
     scan: [`${projects.length} berg / projekt`, "Zooma till en topp"],
     facts: [
       { label: "Repon", value: "12 publika" },

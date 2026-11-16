@@ -49,18 +49,29 @@ const PEAK_SHAPES: PeakShape[] = [
   },
 ];
 
+const pineTree = (x: number, ground: number, height: number, width: number) => {
+  const top = ground - height;
+  const mid = ground - height * 0.42;
+  const low = ground - height * 0.18;
+  return [
+    `M ${x - width * 0.22} ${ground} L ${x - width * 0.12} ${ground - height * 0.12} L ${x + width * 0.12} ${ground - height * 0.12} L ${x + width * 0.22} ${ground} Z`,
+    `M ${x - width * 0.72} ${low} L ${x} ${mid} L ${x + width * 0.72} ${low} Z`,
+    `M ${x - width * 0.55} ${mid + height * 0.08} L ${x} ${top + height * 0.22} L ${x + width * 0.55} ${mid + height * 0.08} Z`,
+    `M ${x - width * 0.34} ${top + height * 0.28} L ${x} ${top} L ${x + width * 0.34} ${top + height * 0.28} Z`,
+  ].join(" ");
+};
+
 const pineBand = (count: number, ground: number, minH: number, span: number, jitter = 47) =>
   Array.from({ length: count }, (_, index) => {
-    const x = ((index + 0.2) / count) * 1200 + ((index * 13) % 11) - 5;
+    const x = ((index + 0.18) / count) * 1200 + ((index * 17) % 13) - 6;
     const height = minH + ((index * jitter) % span);
-    const width = 14 + (index % 5) * 5;
-    const top = ground - height;
-    const mid = ground - height * 0.45;
-    return [
-      `M ${x - width * 0.55} ${ground} L ${x} ${mid} L ${x + width * 0.55} ${ground} Z`,
-      `M ${x - width * 0.4} ${mid + 8} L ${x} ${top} L ${x + width * 0.4} ${mid + 8} Z`,
-    ].join(" ");
+    const width = 16 + (index % 6) * 4;
+    return pineTree(x, ground, height, width);
   }).join(" ");
+
+const FOREST_NEAR = pineBand(58, 200, 118, 62, 53);
+const FOREST_MID = pineBand(48, 180, 88, 48, 41);
+const FOREST_FAR = pineBand(40, 160, 70, 38, 37);
 
 type AlpineProjectsProps = {
   projects: Project[];
@@ -82,7 +93,7 @@ const AlpineProjects = ({
   const zoomed = focused !== null;
 
   const panX =
-    focused === null ? "0%" : `${((projects.length - 1) / 2 - focused) * 18}%`;
+    focused === null ? "0%" : `${((projects.length - 1) / 2 - focused) * 16}%`;
 
   return (
     <div
@@ -95,14 +106,16 @@ const AlpineProjects = ({
       }
     >
       <div className="alpine-range__sky" aria-hidden>
+        <span className="alpine-range__veil" />
         <span className="alpine-range__sun" />
+        <span className="alpine-range__cloud alpine-range__cloud--one" />
+        <span className="alpine-range__cloud alpine-range__cloud--two" />
       </div>
 
       <header className="alpine-range__intro">
         <p>{tagline}</p>
         <h2 id="planet-panel-title">{title}</h2>
         <p className="alpine-range__lead">{description}</p>
-        <p className="alpine-range__hint">Klicka på ett berg för att zooma till toppen</p>
       </header>
 
       {zoomed && (
@@ -116,37 +129,21 @@ const AlpineProjects = ({
       )}
 
       <div className="alpine-range__world">
-        <div className="alpine-range__terrain">
+        <div className="alpine-range__scene">
           <svg
-            className="alpine-range__backdrop"
-            viewBox="0 0 1440 260"
+            className="alpine-range__far-range"
+            viewBox="0 0 1440 320"
             preserveAspectRatio="none"
             aria-hidden
           >
             <path
-              fill="#7d97a2"
-              d="M0 260 V168 L120 136 240 158 360 108 500 148 640 96 780 142 920 88 1060 140 1200 104 1340 146 1440 120 V260 Z"
+              fill="#b7c4c8"
+              d="M0 320 V210 L90 178 180 206 290 140 410 188 520 118 640 172 760 96 880 160 1000 112 1120 168 1240 128 1340 170 1440 148 V320 Z"
             />
             <path
-              fill="#e8efe8"
-              opacity="0.85"
-              d="M360 108 408 140 392 128 500 148 440 122 Z M640 96 692 138 668 122 780 142 720 118 Z M920 88 972 132 948 116 1060 140 1000 116 Z"
-            />
-          </svg>
-
-          <svg
-            className="alpine-range__hills"
-            viewBox="0 0 1440 180"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <path
-              fill="#6a8a8f"
-              d="M0 180 V110 C180 70 320 128 480 86 640 48 820 112 980 74 1140 40 1300 96 1440 70 V180 Z"
-            />
-            <path
-              fill="#547478"
-              d="M0 180 V128 C220 96 380 146 560 112 760 74 960 138 1160 108 1300 90 1380 120 1440 112 V180 Z"
+              fill="#eef3f4"
+              opacity="0.7"
+              d="M290 140 340 188 318 168 410 188 360 160 Z M520 118 575 170 548 148 640 172 585 142 Z M760 96 820 158 790 132 880 160 820 128 Z M1000 112 1055 162 1030 140 1120 168 1065 138 Z"
             />
           </svg>
 
@@ -170,7 +167,7 @@ const AlpineProjects = ({
                       <defs>
                         <linearGradient id={`peak-body-${index}`} x1="0" y1="0" x2="1" y2="1">
                           <stop offset="0%" stopColor="var(--rock-light)" />
-                          <stop offset="42%" stopColor="var(--rock)" />
+                          <stop offset="48%" stopColor="var(--rock)" />
                           <stop offset="100%" stopColor="var(--rock-deep)" />
                         </linearGradient>
                       </defs>
@@ -186,32 +183,73 @@ const AlpineProjects = ({
             })}
           </div>
 
-          <div className="alpine-range__mist" aria-hidden />
+          <div className="alpine-range__haze" aria-hidden />
 
           <svg
             className="alpine-range__woods alpine-range__woods--far"
+            viewBox="0 0 1200 160"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <path fill="#3d5a48" d={FOREST_FAR} />
+          </svg>
+          <svg
+            className="alpine-range__woods alpine-range__woods--mid"
             viewBox="0 0 1200 180"
             preserveAspectRatio="none"
             aria-hidden
           >
-            <path fill="#2a4638" d={pineBand(38, 180, 78, 42, 37)} />
-          </svg>
-          <svg
-            className="alpine-range__woods alpine-range__woods--mid"
-            viewBox="0 0 1200 190"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <path fill="#1a3226" d={pineBand(44, 190, 96, 46, 41)} />
+            <path fill="#243f32" d={FOREST_MID} />
           </svg>
           <svg
             className="alpine-range__woods"
-            viewBox="0 0 1200 220"
+            viewBox="0 0 1200 200"
             preserveAspectRatio="none"
             aria-hidden
           >
-            <path fill="#0b1812" d={pineBand(52, 220, 128, 58, 53)} />
+            <path fill="#101f17" d={FOREST_NEAR} />
           </svg>
+
+          <svg
+            className="alpine-range__shore"
+            viewBox="0 0 1440 40"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <path
+              fill="#6f7468"
+              d="M0 40 V18 C80 10 160 24 240 14 360 2 480 22 600 10 740 -2 880 18 1020 8 1160 -2 1300 16 1440 10 V40 Z"
+            />
+            <path
+              fill="#9a9f92"
+              opacity="0.55"
+              d="M0 40 V26 C120 20 260 32 400 22 560 12 720 30 900 20 1100 10 1280 26 1440 18 V40 Z"
+            />
+          </svg>
+        </div>
+
+        <div className="alpine-range__lake" aria-hidden>
+          <div className="alpine-range__reflection">
+            <svg
+              className="alpine-range__reflection-woods"
+              viewBox="0 0 1200 200"
+              preserveAspectRatio="none"
+            >
+              <path fill="#1a2e24" d={FOREST_NEAR} />
+            </svg>
+            <svg
+              className="alpine-range__reflection-peaks"
+              viewBox="0 0 1440 220"
+              preserveAspectRatio="none"
+            >
+              <path
+                fill="#7f929a"
+                d="M0 0 V90 L160 48 280 78 420 20 560 70 700 8 860 62 1000 18 1160 68 1300 30 1440 58 V0 Z"
+              />
+            </svg>
+          </div>
+          <span className="alpine-range__water" />
+          <span className="alpine-range__glint" />
         </div>
       </div>
 
