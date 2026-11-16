@@ -3,20 +3,23 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import { AdditiveBlending, Color, type Group, type Mesh } from "three";
 import { sun } from "./bodies";
-import type { BodyHandlers, SystemRefs } from "./system";
+import type { SystemRefs } from "./system";
 import { coronaFragment, coronaVertex, sphereVertex, sunFragment } from "./shaders";
 
 export const SUN_RADIUS = 1.5;
 
-type SunProps = BodyHandlers & {
+type SunProps = {
   system: SystemRefs;
+  hovered: string | null;
+  onHover: (id: string | null) => void;
 };
 
-const Sun = ({ system, hovered, selected, onHover, onSelect }: SunProps) => {
+const Sun = ({ system, hovered, onHover }: SunProps) => {
   const anchor = useRef<Group>(null);
   const surface = useRef<Mesh>(null);
+  const corona = useRef<Mesh>(null);
   const hoverAmount = useRef(0);
-  const isActive = hovered === sun.id || selected === sun.id;
+  const isHovered = hovered === sun.id;
 
   const uniforms = useMemo(
     () => ({
@@ -47,7 +50,7 @@ const Sun = ({ system, hovered, selected, onHover, onSelect }: SunProps) => {
   }, [system]);
 
   useFrame((state, delta) => {
-    const target = isActive ? 1 : 0;
+    const target = isHovered ? 1 : 0;
     hoverAmount.current += (target - hoverAmount.current) * (1 - Math.exp(-delta * 6));
     uniforms.uTime.value = state.clock.elapsedTime;
     uniforms.uHover.value = hoverAmount.current;
@@ -55,29 +58,16 @@ const Sun = ({ system, hovered, selected, onHover, onSelect }: SunProps) => {
     if (surface.current) surface.current.rotation.y += delta * 0.05;
     if (anchor.current) {
       const pulse = 1 + Math.sin(state.clock.elapsedTime * 1.4) * 0.01;
-      anchor.current.scale.setScalar(pulse + hoverAmount.current * 0.06);
+      anchor.current.scale.setScalar(pulse + hoverAmount.current * 0.05);
+    }
+    if (corona.current) {
+      corona.current.scale.setScalar(1 + hoverAmount.current * 0.1);
     }
   });
 
-  const handleClick = (event: ThreeEvent<MouseEvent>) => {
-    event.stopPropagation();
-    if (event.delta > 6) return;
-    onSelect(sun.id);
-  };
-
   return (
     <group ref={anchor}>
-      <mesh
-        ref={surface}
-        onPointerOver={(event) => {
-          event.stopPropagation();
-          onHover(sun.id);
-        }}
-        onPointerOut={() => {
-          if (hovered === sun.id) onHover(null);
-        }}
-        onClick={handleClick}
-      >
+      <mesh ref={surface}>
         <sphereGeometry args={[SUN_RADIUS, 128, 128]} />
         <shaderMaterial
           vertexShader={sphereVertex}
@@ -88,8 +78,8 @@ const Sun = ({ system, hovered, selected, onHover, onSelect }: SunProps) => {
       </mesh>
 
       <Billboard>
-        <mesh raycast={() => null}>
-          <planeGeometry args={[SUN_RADIUS * 7, SUN_RADIUS * 7]} />
+        <mesh ref={corona} raycast={() => null}>
+          <planeGeometry args={[SUN_RADIUS * 5.4, SUN_RADIUS * 5.4]} />
           <shaderMaterial
             vertexShader={coronaVertex}
             fragmentShader={coronaFragment}
@@ -101,6 +91,23 @@ const Sun = ({ system, hovered, selected, onHover, onSelect }: SunProps) => {
           />
         </mesh>
       </Billboard>
+
+      <mesh
+        onPointerOver={(event: ThreeEvent<PointerEvent>) => {
+          event.stopPropagation();
+          onHover(sun.id);
+        }}
+        onPointerMove={(event: ThreeEvent<PointerEvent>) => {
+          event.stopPropagation();
+          if (hovered !== sun.id) onHover(sun.id);
+        }}
+        onPointerOut={() => {
+          if (hovered === sun.id) onHover(null);
+        }}
+      >
+        <sphereGeometry args={[SUN_RADIUS * 2.6, 16, 16]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 };

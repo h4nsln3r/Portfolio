@@ -1,16 +1,11 @@
-import {
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type CSSProperties,
-} from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { allBodies, sun } from "./bodies";
+import { allBodies } from "./bodies";
 import type { Phase, SystemRefs } from "./system";
 import Scene from "./Scene";
 import PlanetPanel from "./PlanetPanel";
+import TargetReadout from "./TargetReadout";
+import WaterWorld from "./WaterWorld";
 import { setSpaceScrollLocked } from "../../hooks/useSpaceScroll";
 import "./solarsystem.scss";
 
@@ -18,9 +13,9 @@ const SolarSystem = () => {
   const [phase, setPhase] = useState<Phase>("orbit");
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-
   const [inFlight, setInFlight] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const hoverClear = useRef<number | null>(null);
 
   const system = useMemo<SystemRefs>(
     () => ({
@@ -33,8 +28,10 @@ const SolarSystem = () => {
   );
 
   const selectedBody = allBodies.find((body) => body.id === selected);
+  const hoveredBody = allBodies.find((body) => body.id === hovered) ?? null;
   const isFocused = phase !== "orbit";
   const isInteractive = phase === "orbit" && !inFlight;
+  const isAbyss = selectedBody?.underwater === true;
 
   const handleSelect = useCallback(
     (id: string) => {
@@ -47,9 +44,31 @@ const SolarSystem = () => {
   );
 
   const handleHover = useCallback(
-    (id: string | null) => setHovered(inFlight ? null : id),
+    (id: string | null) => {
+      if (inFlight) {
+        setHovered(null);
+        return;
+      }
+      if (hoverClear.current) window.clearTimeout(hoverClear.current);
+      if (id) {
+        setHovered(id);
+        return;
+      }
+      // Keep the readout alive long enough to move the cursor onto it.
+      hoverClear.current = window.setTimeout(() => setHovered(null), 280);
+    },
     [inFlight]
   );
+
+  const keepHover = useCallback((id: string) => {
+    if (hoverClear.current) window.clearTimeout(hoverClear.current);
+    setHovered(id);
+  }, []);
+
+  const releaseHover = useCallback(() => {
+    if (hoverClear.current) window.clearTimeout(hoverClear.current);
+    hoverClear.current = window.setTimeout(() => setHovered(null), 120);
+  }, []);
 
   useEffect(() => {
     const update = () => {
@@ -107,6 +126,7 @@ const SolarSystem = () => {
     inFlight && "is-in-flight",
     hovered && isInteractive && "is-hovering",
     dragging && "is-dragging",
+    isAbyss && phase !== "orbit" && "is-abyss",
   ]
     .filter(Boolean)
     .join(" ");
@@ -121,7 +141,7 @@ const SolarSystem = () => {
     >
       <Canvas
         className="solar__canvas"
-        camera={{ position: [0, 45, 95], fov: 45, near: 0.1, far: 600 }}
+        camera={{ position: [0, 45, 95], fov: 45, near: 0.15, far: 4000 }}
         dpr={[1, 2]}
         frameloop={phase === "inside" ? "never" : "always"}
         gl={{ antialias: false, powerPreference: "high-performance" }}
@@ -129,7 +149,6 @@ const SolarSystem = () => {
         <Suspense fallback={null}>
           <Scene
             phase={phase}
-            interactive={isInteractive}
             system={system}
             hovered={hovered}
             selected={selected}
@@ -142,44 +161,46 @@ const SolarSystem = () => {
       </Canvas>
 
       <div className="solar__intro">
-        <h2 className="solar__name">{sun.name}</h2>
-        <p className="solar__role">{sun.tagline}</p>
+        <div className="solar__headline">
+          <p className="solar__mark" aria-hidden="true">
+            <span className="solar__orbit" />
+            <span className="solar__spark" />
+          </p>
+          <h1 className="solar__id">
+            <span className="solar__person">hannes linnér</span>
+            <span className="solar__role">webbutvecklare</span>
+            <span className="solar__place">malmö</span>
+          </h1>
+        </div>
+        <TargetReadout
+          body={isInteractive ? hoveredBody : null}
+          onLand={handleSelect}
+          onKeep={keepHover}
+          onRelease={releaseHover}
+        />
       </div>
 
-      <nav className="solar__hud" aria-label="Planeter">
-        {allBodies.map((body) => {
-          const Icon = body.icon;
-          return (
-            <button
-              key={body.id}
-              type="button"
-              className={`solar__hud-item ${hovered === body.id ? "is-active" : ""}`}
-              style={{ "--glow": body.glow } as CSSProperties}
-              onMouseEnter={() => setHovered(body.id)}
-              onMouseLeave={() => setHovered(null)}
-              onFocus={() => setHovered(body.id)}
-              onBlur={() => setHovered(null)}
-              onClick={() => handleSelect(body.id)}
-            >
-              <Icon aria-hidden />
-              <span>{body.id === sun.id ? "Om mig" : body.name}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      <a className="solar__scroll" href="#work" aria-label="Scrolla till projekt">
+      <div className="solar__scroll" aria-hidden="true">
         <span />
-      </a>
+      </div>
 
-      {selectedBody && (phase === "inside" || phase === "returning") && (
-        <PlanetPanel
-          key={selectedBody.id}
-          body={selectedBody}
-          closing={phase === "returning"}
-          onClose={handleClose}
-        />
-      )}
+      {selectedBody &&
+        (phase === "inside" || phase === "returning") &&
+        (selectedBody.underwater ? (
+          <WaterWorld
+            key={selectedBody.id}
+            body={selectedBody}
+            closing={phase === "returning"}
+            onClose={handleClose}
+          />
+        ) : (
+          <PlanetPanel
+            key={selectedBody.id}
+            body={selectedBody}
+            closing={phase === "returning"}
+            onClose={handleClose}
+          />
+        ))}
     </section>
   );
 };

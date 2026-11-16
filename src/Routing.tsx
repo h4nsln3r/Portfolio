@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Start from "./pages/Start";
 import CV from "./pages/CV";
 import Resume from "./pages/Resume";
@@ -7,6 +7,8 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 
 const Routing = () => {
+  const { pathname } = useLocation();
+
   return (
     <div className="app-shell">
       <Header />
@@ -20,7 +22,7 @@ const Routing = () => {
           <Route path="*" element={<Navigate replace to="/" />} />
         </Routes>
       </main>
-      <Footer />
+      {pathname !== "/" && <Footer />}
     </div>
   );
 };

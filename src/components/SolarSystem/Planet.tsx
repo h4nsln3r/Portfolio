@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Billboard, Line } from "@react-three/drei";
+import { Line } from "@react-three/drei";
 import {
   AdditiveBlending,
   BackSide,
@@ -8,14 +8,14 @@ import {
   DoubleSide,
   type Group,
   type Mesh,
-  type MeshBasicMaterial,
-  type RingGeometry,
 } from "three";
 import type { Line2 } from "three-stdlib";
 import type { Planet as PlanetData } from "./bodies";
 import type { BodyHandlers, SystemRefs } from "./system";
 import {
   atmosphereFragment,
+  alpineFragment,
+  oceanFragment,
   planetFragment,
   ringFragment,
   sphereVertex,
@@ -25,12 +25,9 @@ type PlanetProps = BodyHandlers & {
   planet: PlanetData;
   system: SystemRefs;
   index: number;
-  interactive: boolean;
 };
 
-const ORBIT_SEGMENTS = 160;
-const PULSE_PERIOD = 5;
-const PULSE_LENGTH = 0.35;
+const ORBIT_SEGMENTS = 192;
 
 const Planet = ({
   planet,
@@ -38,19 +35,22 @@ const Planet = ({
   index,
   hovered,
   selected,
-  interactive,
   onHover,
   onSelect,
 }: PlanetProps) => {
   const anchor = useRef<Group>(null);
   const body = useRef<Mesh>(null);
-  const pulse = useRef<Mesh<RingGeometry, MeshBasicMaterial>>(null);
   const moon = useRef<Group>(null);
   const orbitLine = useRef<Line2>(null);
   const hoverAmount = useRef(0);
+  const orbitReveal = useRef(0);
+  const orbitPeak = useRef(0.85);
+  const orbitWidth = useRef(1.6);
 
   const isHovered = hovered === planet.id;
   const isSelected = selected === planet.id;
+  const sunHovered = hovered === "sun";
+  const showOrbit = isHovered || isSelected || sunHovered;
 
   const uniforms = useMemo(
     () => ({
@@ -69,17 +69,24 @@ const Planet = ({
   const atmosphereUniforms = useMemo(
     () => ({
       uGlow: { value: new Color(planet.glow) },
-      uIntensity: { value: 0.55 },
+      uIntensity: { value: planet.surface === "ocean" ? 1.1 : 0.55 },
     }),
     [planet]
   );
+
+  const fragmentShader =
+    planet.surface === "ocean"
+      ? oceanFragment
+      : planet.surface === "alpine"
+        ? alpineFragment
+        : planetFragment;
 
   const ringUniforms = useMemo(
     () => ({
       uColorA: { value: new Color(planet.colors[2]) },
       uColorB: { value: new Color(planet.colors[0]) },
-      uInner: { value: planet.size * 1.45 },
-      uOuter: { value: planet.size * 2.4 },
+      uInner: { value: planet.size * 1.4 },
+      uOuter: { value: planet.size * 2.15 },
     }),
     [planet]
   );
@@ -123,24 +130,31 @@ const Planet = ({
     const scale = 1 + hoverAmount.current * 0.18;
     anchor.current.scale.setScalar(scale);
 
-    uniforms.uTime.value = state.clock.elapsedTime;
-    uniforms.uHover.value = hoverAmount.current;
-    atmosphereUniforms.uIntensity.value = 0.55 + hoverAmount.current * 0.9;
+    if (showOrbit) {
+      orbitPeak.current = sunHovered ? 0.5 : 0.85;
+      orbitWidth.current = sunHovered ? 1.6 : 2.5;
+    }
+    const orbitTarget = showOrbit ? 1 : 0;
+    const orbitRate = showOrbit ? 4.2 : 5.5;
+    orbitReveal.current +=
+      (orbitTarget - orbitReveal.current) * (1 - Math.exp(-delta * orbitRate));
 
     if (orbitLine.current) {
-      orbitLine.current.material.opacity = 0.12 + hoverAmount.current * 0.45;
+      const mat = orbitLine.current.material;
+      mat.transparent = true;
+      mat.opacity = orbitReveal.current * orbitPeak.current;
+      mat.linewidth = 1 + (orbitWidth.current - 1) * orbitReveal.current;
+      mat.needsUpdate = true;
+      orbitLine.current.visible = orbitReveal.current > 0.01;
     }
+
+    uniforms.uTime.value = state.clock.elapsedTime;
+    uniforms.uHover.value = hoverAmount.current;
+    const baseGlow = planet.surface === "ocean" ? 1.1 : 0.55;
+    atmosphereUniforms.uIntensity.value = baseGlow + hoverAmount.current * 0.9;
 
     if (moon.current) {
       moon.current.rotation.y = state.clock.elapsedTime * 0.8;
-    }
-
-    if (pulse.current) {
-      const cycle = (state.clock.elapsedTime - 3.4 - index * 1.15) / PULSE_PERIOD;
-      const k = cycle < 0 ? 1 : (cycle % 1) / PULSE_LENGTH;
-      const visible = interactive && k < 1 ? 1 - hoverAmount.current : 0;
-      pulse.current.scale.setScalar(planet.size * (1.3 + Math.min(k, 1) * 1.3));
-      pulse.current.material.opacity = visible * (1 - Math.min(k, 1)) * 0.7;
     }
   });
 
@@ -165,9 +179,12 @@ const Planet = ({
         ref={orbitLine}
         points={orbitPoints}
         color={planet.glow}
-        lineWidth={1}
+        lineWidth={1.6}
         transparent
-        opacity={0.12}
+        opacity={0}
+        depthWrite={false}
+        toneMapped={false}
+        frustumCulled={false}
       />
 
       <group ref={anchor}>
@@ -175,8 +192,9 @@ const Planet = ({
           <sphereGeometry args={[planet.size, 96, 96]} />
           <shaderMaterial
             vertexShader={sphereVertex}
-            fragmentShader={planetFragment}
+            fragmentShader={fragmentShader}
             uniforms={uniforms}
+            toneMapped={planet.surface !== "ocean"}
           />
         </mesh>
 
@@ -204,7 +222,7 @@ const Planet = ({
 
         {planet.rings && (
           <mesh rotation={[-Math.PI / 2.4, 0.2, 0]}>
-            <ringGeometry args={[planet.size * 1.45, planet.size * 2.4, 128]} />
+            <ringGeometry args={[planet.size * 1.4, planet.size * 2.15, 128]} />
             <shaderMaterial
               vertexShader={sphereVertex}
               fragmentShader={ringFragment}
@@ -218,26 +236,12 @@ const Planet = ({
 
         {planet.moon && (
           <group ref={moon} rotation={[0.35, 0, 0]}>
-            <mesh position={[planet.size * 2.1, 0, 0]}>
-              <sphereGeometry args={[planet.size * 0.22, 32, 32]} />
-              <meshStandardMaterial color="#d9d2ff" roughness={0.9} />
+            <mesh position={[planet.size * 1.7, 0, 0]}>
+              <sphereGeometry args={[planet.size * 0.2, 32, 32]} />
+              <meshStandardMaterial color="#d5e3ee" roughness={0.85} />
             </mesh>
           </group>
         )}
-
-        <Billboard>
-          <mesh ref={pulse} raycast={() => null}>
-            <ringGeometry args={[1, 1.05, 96]} />
-            <meshBasicMaterial
-              color={planet.glow}
-              transparent
-              opacity={0}
-              depthWrite={false}
-              blending={AdditiveBlending}
-              toneMapped={false}
-            />
-          </mesh>
-        </Billboard>
       </group>
     </group>
   );

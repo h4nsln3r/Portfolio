@@ -96,9 +96,9 @@ void main() {
 
   vec3 viewDir = normalize(cameraPosition - vWorldPos);
   float fresnel = pow(clamp(1.0 - dot(viewDir, normalize(vNormal)), 0.0, 1.0), 2.5);
-  color += uColorA * fresnel * 1.6;
+  color += uColorA * fresnel * 1.05;
 
-  gl_FragColor = vec4(color * (2.1 + uHover * 0.8), 1.0);
+  gl_FragColor = vec4(color * (1.45 + uHover * 0.3), 1.0);
 }
 `;
 
@@ -148,6 +148,106 @@ void main() {
 }
 `;
 
+export const alpineFragment = /* glsl */ `
+uniform float uTime;
+uniform float uHover;
+uniform float uSeed;
+uniform vec3 uColorA;
+uniform vec3 uColorB;
+uniform vec3 uColorC;
+uniform vec3 uGlow;
+varying vec3 vNormal;
+varying vec3 vWorldPos;
+varying vec3 vLocalPos;
+${noise}
+
+void main() {
+  vec3 p = normalize(vLocalPos);
+  vec3 seedOffset = vec3(uSeed * 9.1, uSeed * 4.7, uSeed * 2.3);
+
+  float continent = fbm(p * 1.55 + seedOffset);
+  float ridges = fbm(p * 3.6 + seedOffset.zyx);
+  float detail = fbm(p * 7.5 + seedOffset + uTime * 0.012);
+  float height = continent * 0.66 + ridges * 0.26 + detail * 0.08;
+
+  float lat = abs(p.y);
+  float snowLine = mix(0.28, -0.02, smoothstep(0.2, 0.82, lat));
+  float snow = smoothstep(snowLine, snowLine + 0.14, height);
+  snow = max(snow, smoothstep(0.58, 0.86, lat));
+  float rock = smoothstep(snowLine - 0.1, snowLine + 0.02, height) * (1.0 - snow);
+
+  float lake = (1.0 - smoothstep(-0.28, -0.04, height)) * (1.0 - smoothstep(0.28, 0.55, lat));
+  float forest = smoothstep(-0.04, 0.1, height) * (1.0 - smoothstep(snowLine - 0.08, snowLine + 0.04, height));
+  forest *= 1.0 - lake;
+
+  vec3 snowCol = mix(uColorC, vec3(0.8, 0.9, 0.96), 0.28 + detail * 0.1);
+  vec3 forestCol = mix(uColorB, uColorA, smoothstep(-0.25, 0.55, detail));
+  vec3 rockCol = vec3(0.45, 0.44, 0.42);
+  vec3 lakeCol = mix(vec3(0.04, 0.16, 0.28), vec3(0.2, 0.5, 0.58), 0.45 + detail * 0.2);
+
+  vec3 land = forestCol;
+  land = mix(land, rockCol, rock);
+  land = mix(land, snowCol, snow);
+  vec3 surface = mix(land, lakeCol, lake);
+
+  vec3 n = normalize(vNormal);
+  vec3 lightDir = normalize(-vWorldPos);
+  float diffuse = max(dot(n, lightDir), 0.0);
+  float lit = 0.18 + diffuse * 0.92;
+
+  vec3 viewDir = normalize(cameraPosition - vWorldPos);
+  float fresnel = pow(clamp(1.0 - dot(viewDir, n), 0.0, 1.0), 2.6);
+  float spec = pow(max(dot(reflect(-lightDir, n), viewDir), 0.0), 42.0);
+
+  vec3 color = surface * lit;
+  color += vec3(0.75, 0.9, 1.0) * spec * lake * 1.6;
+  color += snowCol * snow * diffuse * 0.12;
+  color += uGlow * fresnel * (0.22 + uHover * 0.5);
+  color += surface * uHover * 0.1;
+
+  gl_FragColor = vec4(color, 1.0);
+}
+`;
+
+export const oceanFragment = /* glsl */ `
+uniform float uTime;
+uniform float uHover;
+uniform vec3 uColorA;
+uniform vec3 uColorB;
+uniform vec3 uColorC;
+uniform vec3 uGlow;
+varying vec3 vNormal;
+varying vec3 vWorldPos;
+varying vec3 vLocalPos;
+${noise}
+
+void main() {
+  vec3 p = normalize(vLocalPos);
+  float waves = fbm(p * 3.4 + vec3(uTime * 0.18, uTime * 0.09, 0.0));
+  float ripples = fbm(p * 8.0 - vec3(0.0, uTime * 0.22, uTime * 0.11) + waves);
+  float foam = smoothstep(0.35, 0.85, ripples);
+
+  vec3 deep = uColorB;
+  vec3 mid = uColorA;
+  vec3 hot = uColorC;
+  vec3 surface = mix(deep, mid, waves * 0.5 + 0.5);
+  surface = mix(surface, hot, foam * 0.55);
+
+  vec3 lightDir = normalize(-vWorldPos);
+  float diffuse = max(dot(normalize(vNormal), lightDir), 0.0);
+  vec3 viewDir = normalize(cameraPosition - vWorldPos);
+  float fresnel = pow(clamp(1.0 - dot(viewDir, normalize(vNormal)), 0.0, 1.0), 2.2);
+  float specular = pow(max(dot(reflect(-lightDir, normalize(vNormal)), viewDir), 0.0), 48.0);
+
+  vec3 color = surface * (0.22 + diffuse * 0.95);
+  color += uGlow * fresnel * (1.1 + uHover * 1.4);
+  color += vec3(0.75, 0.95, 1.0) * specular * (0.55 + uHover * 0.7);
+  color += hot * foam * 0.2;
+
+  gl_FragColor = vec4(color, 1.0);
+}
+`;
+
 export const atmosphereFragment = /* glsl */ `
 uniform vec3 uGlow;
 uniform float uIntensity;
@@ -182,7 +282,7 @@ void main() {
   float flicker = snoise(vec3(dir * 2.0, uTime * 0.3)) * 0.12;
   float glow = 1.0 - smoothstep(0.18, 1.0, dist + flicker);
   glow = pow(clamp(glow, 0.0, 1.0), 2.4);
-  gl_FragColor = vec4(uColor * glow * 1.6, glow);
+  gl_FragColor = vec4(uColor * glow * 1.05, glow * 0.85);
 }
 `;
 
@@ -225,15 +325,15 @@ void main() {
   float n = fbm(p + vec3(0.0, uTime * 0.004, 0.0));
   float n2 = fbm(p * 2.0 + n * 1.5 + 4.0);
 
-  vec3 deep = vec3(0.012, 0.01, 0.035);
-  vec3 cyan = vec3(0.08, 0.32, 0.42);
-  vec3 pink = vec3(0.42, 0.08, 0.3);
-  vec3 violet = vec3(0.16, 0.06, 0.38);
+  vec3 deep = vec3(0.002, 0.006, 0.018);
+  vec3 navy = vec3(0.01, 0.04, 0.1);
+  vec3 blue = vec3(0.02, 0.1, 0.22);
+  vec3 teal = vec3(0.02, 0.14, 0.2);
 
   vec3 color = deep;
-  color = mix(color, violet, smoothstep(0.0, 0.7, n) * 0.55);
-  color = mix(color, cyan, smoothstep(0.15, 0.85, n2) * 0.4);
-  color = mix(color, pink, smoothstep(0.35, 0.95, n * n2 * 2.0) * 0.45);
+  color = mix(color, navy, smoothstep(0.0, 0.75, n) * 0.75);
+  color = mix(color, blue, smoothstep(0.2, 0.9, n2) * 0.4);
+  color = mix(color, teal, smoothstep(0.45, 1.0, n * n2 * 1.4) * 0.22);
 
   gl_FragColor = vec4(color, 1.0);
 }

@@ -5,18 +5,18 @@ import { Sparkles, Stars } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { planets } from "./bodies";
 import type { BodyHandlers, Phase, SystemRefs } from "./system";
-import Sun, { SUN_RADIUS } from "./Sun";
+import Sun from "./Sun";
 import Planet from "./Planet";
 import AsteroidBelt from "./AsteroidBelt";
 import Nebula from "./Nebula";
 import ShootingStars from "./ShootingStars";
 import CameraRig from "./CameraRig";
+import DistantSystems from "./DistantSystems";
 
 const SKY_FOLLOW = 0.85;
 
 type SceneProps = BodyHandlers & {
   phase: Phase;
-  interactive: boolean;
   system: SystemRefs;
   onDiveComplete: () => void;
   onReturnComplete: () => void;
@@ -24,7 +24,6 @@ type SceneProps = BodyHandlers & {
 
 const Scene = ({
   phase,
-  interactive,
   system,
   hovered,
   selected,
@@ -33,8 +32,7 @@ const Scene = ({
   onDiveComplete,
   onReturnComplete,
 }: SceneProps) => {
-  const selectedRadius =
-    selected === "sun" ? SUN_RADIUS : planets.find((p) => p.id === selected)?.size ?? 1;
+  const selectedRadius = planets.find((planet) => planet.id === selected)?.size ?? 1;
 
   const sky = useRef<Group>(null);
 
@@ -52,30 +50,31 @@ const Scene = ({
 
   return (
     <>
-      <color attach="background" args={["#03020a"]} />
-      <ambientLight intensity={0.15} />
-      <pointLight position={[0, 0, 0]} intensity={4} decay={0} color="#ffd9a8" />
+      <color attach="background" args={["#01050d"]} />
+      <ambientLight intensity={0.1} />
+      <pointLight position={[0, 0, 0]} intensity={2.5} decay={0} color="#ffd9a8" />
 
       <group ref={sky}>
         <Nebula />
-        <Stars radius={90} depth={70} count={7000} factor={4.5} saturation={0.4} fade speed={0.6} />
+        <Stars radius={90} depth={70} count={6200} factor={4} saturation={0.05} fade speed={0.5} />
       </group>
-      <Sparkles count={120} scale={[26, 6, 26]} size={2.2} speed={0.25} opacity={0.5} color="#8af3ff" />
-      <Sparkles count={60} scale={[8, 4, 8]} size={3} speed={0.4} opacity={0.6} color="#ffb347" />
+      <Sparkles count={90} scale={[26, 6, 26]} size={2} speed={0.2} opacity={0.35} color="#5eb4ff" />
+      <Sparkles count={40} scale={[8, 4, 8]} size={2.6} speed={0.3} opacity={0.45} color="#ffc078" />
       <ShootingStars />
 
-      <Sun system={system} {...handlers} />
+      <Sun system={system} hovered={hovered} onHover={onHover} />
       {planets.map((planet, index) => (
         <Planet
           key={planet.id}
           planet={planet}
           index={index}
           system={system}
-          interactive={interactive}
           {...handlers}
         />
       ))}
-      <AsteroidBelt system={system} inner={8.6} outer={9.4} />
+      <AsteroidBelt system={system} inner={8.6} outer={9.5} />
+      <AsteroidBelt system={system} inner={13.0} outer={13.8} count={480} />
+      <DistantSystems />
 
       <CameraRig
         phase={phase}

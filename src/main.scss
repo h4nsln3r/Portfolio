@@ -18,15 +18,15 @@ html {
 
 body {
   font-family: "Inter", "Segoe UI", sans-serif;
-  background-color: $secondary-color;
+  background-color: #01050d;
   background-image: radial-gradient(
       80rem 35rem at 10% -5%,
-      rgba(138, 243, 255, 0.16),
+      rgba(40, 110, 180, 0.12),
       transparent 55%
     ),
     radial-gradient(
       60rem 35rem at 92% 5%,
-      rgba(255, 122, 198, 0.14),
+      rgba(20, 70, 140, 0.1),
       transparent 54%
     );
   color: $text-color;

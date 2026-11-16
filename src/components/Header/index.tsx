@@ -93,14 +93,6 @@ const Header = () => {
     setOpen(false);
   };
 
-  const links = isStart
-    ? [
-        { href: "#work", label: "Projekt" },
-        { href: "#about", label: "Om mig" },
-        { href: "#contact", label: "Kontakt" },
-      ]
-    : [];
-
   const routes = [
     ...(isStart ? [] : [{ to: "/", label: "Hem" }]),
     { to: "/profil", label: "Profil" },
@@ -111,9 +103,8 @@ const Header = () => {
   return (
     <header className={`header ${isStart ? "header--overlay" : ""}`}>
       <div className="header__brand">
-        <p className="header__eyebrow">Portfolio 2026</p>
         <Link to="/" className="header__title-link">
-          <h1 className="header__title">Hannes Linnér</h1>
+          <p className="header__title">hannes linnér · webbutvecklare · malmö</p>
         </Link>
       </div>
 
@@ -146,19 +137,6 @@ const Header = () => {
         <div className="menu-overlay__glow" aria-hidden="true" />
         <nav className="menu-overlay__nav" aria-label="Main navigation">
           <ul>
-            {links.map((l) => (
-              <li key={l.href} className="menu-overlay__item">
-                <a
-                  href={l.href}
-                  className="menu-overlay__link"
-                  data-menu-item
-                  tabIndex={open ? 0 : -1}
-                  onClick={close}
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
             {routes.map((r) => (
               <li key={r.to} className="menu-overlay__item">
                 <NavLink

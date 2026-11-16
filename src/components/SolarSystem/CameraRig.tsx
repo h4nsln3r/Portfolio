@@ -3,10 +3,10 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { MathUtils, Spherical, Vector3, type PerspectiveCamera } from "three";
 import gsap from "gsap";
 import type { Phase, SystemRefs } from "./system";
+import { VOYAGE_SCROLL } from "./voyage";
 
 const HOME_FOV = 45;
-const DIVE_FOV = 70;
-const FLIGHT_DISTANCE = 1.6;
+const FAR_RADIUS = 420;
 const MAX_WARP_FOV = 16;
 
 type CameraRigProps = {
@@ -38,21 +38,23 @@ const CameraRig = ({
   const intro = useRef(true);
   const lastScroll = useRef(0);
   const warp = useRef(0);
+  const zoom = useRef(0);
 
-  const homeRadius = size.width < size.height ? 34 : size.width < 1100 ? 23 : 18.5;
+  const homeRadius = size.width < size.height ? 38 : size.width < 1100 ? 26 : 21;
 
   const computeHome = (pointerX: number, pointerY: number) => {
     const { theta, phi } = orbit.current;
     const scroll = Math.max(system.scroll.current, 0);
-    const flight = MathUtils.smootherstep(scroll, 0, FLIGHT_DISTANCE);
-    const drift = Math.max(0, scroll - FLIGHT_DISTANCE);
+    const pull = MathUtils.smootherstep(MathUtils.clamp(scroll / VOYAGE_SCROLL, 0, 1), 0, 1);
+    zoom.current = pull;
 
+    const basePhi = MathUtils.clamp(phi - pointerY * 0.08, 0.5, 1.48);
     spherical.current.set(
-      Math.min(homeRadius * (1 + flight * 3.2 + drift * 0.5), 150),
-      MathUtils.lerp(MathUtils.clamp(phi - pointerY * 0.08, 0.5, 1.48), 0.42, flight),
-      theta + pointerX * 0.12 + flight * 0.9 + drift * 0.3
+      MathUtils.lerp(homeRadius, FAR_RADIUS, pull),
+      MathUtils.lerp(basePhi, 0.86, pull),
+      theta + pointerX * 0.12 * (1 - pull * 0.7) + pull * 0.4
     );
-    desiredLook.current.set(0, -flight * homeRadius * 0.6, 0);
+    desiredLook.current.set(0, MathUtils.lerp(0, 6, pull), 0);
     return desired.current.setFromSpherical(spherical.current);
   };
 
@@ -98,6 +100,10 @@ const CameraRig = ({
     const target = system.registry.get(selected);
     if (!target) return;
 
+    camera.near = 0.05;
+    camera.far = 800;
+    camera.updateProjectionMatrix();
+
     const startPosition = camera.position.clone();
     const startLook = lookAt.current.clone();
     const startFov = camera.fov;
@@ -107,24 +113,43 @@ const CameraRig = ({
     const proxy = { k: 0 };
     let entered = false;
 
+    const isOcean = selected === "abyss";
+    // End inside the planet so its surface fills the entire frame before the overlay.
+    const approachDistance = selectedRadius * (isOcean ? -0.45 : -0.25);
+    const diveDuration = isOcean ? 3.6 : 3.0;
+
     const tween = gsap.to(proxy, {
       k: 1,
-      duration: 2.1,
-      ease: "power3.inOut",
+      duration: diveDuration,
+      // Start moving immediately, then accelerate into the planet.
+      ease: "power2.inOut",
       onUpdate: () => {
         target.getWorldPosition(live);
         approach.copy(startPosition).sub(live).normalize();
-        approach.y += 0.15;
+        approach.y += isOcean ? 0.35 : 0.1;
         approach.normalize();
-        end.copy(live).addScaledVector(approach, selectedRadius * 1.55);
+        end.copy(live).addScaledVector(approach, approachDistance);
 
-        camera.position.lerpVectors(startPosition, end, proxy.k);
-        lookAt.current.lerpVectors(startLook, live, Math.min(1, proxy.k * 1.8));
+        // Mild ease-in on the last stretch so the planet still fills the screen.
+        const plunge = proxy.k < 0.7 ? proxy.k : 0.7 + Math.pow((proxy.k - 0.7) / 0.3, 1.35) * 0.3;
+        camera.position.lerpVectors(startPosition, end, plunge);
+        lookAt.current.lerpVectors(startLook, live, Math.min(1, proxy.k * 1.5));
         camera.lookAt(lookAt.current);
-        camera.fov = MathUtils.lerp(startFov, DIVE_FOV, Math.pow(proxy.k, 3));
+        camera.fov = MathUtils.lerp(
+          startFov,
+          isOcean ? 110 : 92,
+          Math.pow(proxy.k, 1.6)
+        );
         camera.updateProjectionMatrix();
 
-        if (!entered && proxy.k > 0.86) {
+        // Wait until the planet has fully covered the view.
+        if (!entered && proxy.k > 0.985) {
+          entered = true;
+          onDiveComplete();
+        }
+      },
+      onComplete: () => {
+        if (!entered) {
           entered = true;
           onDiveComplete();
         }
@@ -186,7 +211,11 @@ const CameraRig = ({
     lastScroll.current = system.scroll.current;
     const warpTarget = Math.min(scrollSpeed * 7, MAX_WARP_FOV);
     warp.current += (warpTarget - warp.current) * (1 - Math.exp(-delta * 4));
-    camera.fov = HOME_FOV + warp.current;
+    camera.fov = HOME_FOV + warp.current * (1 - zoom.current * 0.65);
+
+    const distance = camera.position.length();
+    camera.near = Math.max(0.15, distance / 600);
+    camera.far = Math.max(900, distance * 14);
     camera.updateProjectionMatrix();
 
     if (intro.current && camera.position.distanceTo(home) < 1) {
