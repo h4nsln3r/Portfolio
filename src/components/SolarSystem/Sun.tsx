@@ -105,7 +105,7 @@ const Sun = ({ system, hovered, onHover }: SunProps) => {
           if (hovered === sun.id) onHover(null);
         }}
       >
-        <sphereGeometry args={[SUN_RADIUS * 2.6, 16, 16]} />
+        <sphereGeometry args={[SUN_RADIUS * 1.6, 16, 16]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
     </group>

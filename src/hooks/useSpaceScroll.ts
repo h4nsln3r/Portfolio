@@ -14,6 +14,11 @@ export function setSpaceScrollLocked(locked: boolean) {
   else activeLenis.start();
 }
 
+export function scrollSpaceToTop() {
+  if (activeLenis) activeLenis.scrollTo(0, { immediate: true, force: true });
+  window.scrollTo(0, 0);
+}
+
 export function useSpaceScroll() {
   const rootRef = useRef<HTMLDivElement>(null);
 

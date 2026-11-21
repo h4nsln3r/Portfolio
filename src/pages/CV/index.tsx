@@ -1,4 +1,5 @@
 import { useCvAnimations } from "../../hooks/useCvAnimations";
+import { useLang, type Lang } from "../../i18n/language";
 import portrait from "../../assets/portrait.jpg";
 import "./cv.scss";
 
@@ -9,8 +10,184 @@ const TECH = [
   ".NET", "GA4", "GTM", "Adyen", "Klarna", "Supabase", "Cookiebot",
 ];
 
+const EXPERIENCE_TECH = [
+  "React", "TypeScript", "Redux", "Next.js", "Optimizely", ".NET", "CSHTML", "SCSS",
+  "GA4", "GTM", "Cookiebot", "Adyen", "Klarna", "Qliro", "Resurs Bank",
+];
+
+type ProfileCopy = {
+  location: string;
+  labels: {
+    profile: string;
+    experience: string;
+    skills: string;
+    education: string;
+    projects: string;
+    strengths: string;
+    languages: string;
+  };
+  headline: [string, string, string];
+  summary: [string, string];
+  period: string;
+  experienceIntro: string;
+  experience: string[];
+  skills: { title: string; items: string[] }[];
+  educationTitle: string;
+  educationText: string;
+  educationTags: string[];
+  projects: { title: string; text: string; tech: string[]; ghost?: boolean; link?: boolean }[];
+  strengths: string[];
+  languages: { name: string; level: string; width: string }[];
+};
+
+const copy: Record<Lang, ProfileCopy> = {
+  sv: {
+    location: "Malmö, Sverige",
+    labels: {
+      profile: "01 · Profil",
+      experience: "02 · Erfarenhet",
+      skills: "03 · Kompetenser",
+      education: "04 · Utbildning",
+      projects: "05 · Personliga projekt",
+      strengths: "06 · Styrkor",
+      languages: "07 · Språk",
+    },
+    headline: ["Nästan 6 år på", "Biltemas digitala", "plattformar."],
+    summary: [
+      "Senior Frontend Developer med djup erfarenhet av storskalig e-handel, frontend-arkitektur, analytics och kundvända system — byggda med React, TypeScript, Next.js och Optimizely.",
+      "Stark bakgrund inom betalningsintegrationer (Adyen, Klarna, Qliro, Resurs Bank), GTM/GA4-implementationer och modernisering av .NET-system till headless-arkitektur. Drivs av att skapa gränssnitt som kombinerar användbarhet, affärsvärde och teknisk kvalitet.",
+    ],
+    period: "2020 – Nu",
+    experienceIntro:
+      "Avancerade från Junior till Senior och drev flertalet affärskritiska projekt inom Biltemas digitala plattformar — e-handelsflöden, analytics och modernisering av legacy .NET till moderna headless-arkitekturer.",
+    experience: [
+      "Deltog i utvecklingen av Biltemas \"Pay & Collect\"-lösning.",
+      "Drev kärndelar av e-handelsplattformen: produktsidor, varukorg, kassa och betalflöden.",
+      "Jobbade extensivt i Optimizely (fd. Episerver) kopplat till Biltemas webbplattform.",
+      "Integrerade betalningslösningar: Adyen, Klarna, Qliro och Resurs Bank.",
+      "Byggde frontendapplikationer med React, TypeScript, Redux och Next.js.",
+      "Hanterade legacy .NET/CSHTML och moderna headless-arkitekturer parallellt.",
+      "Implementerade tracking via GTM och GA4, inkl. e-handelsspårning och Cookiebot consent.",
+      "Bidrog till SEO-förbättringar och frontend-optimeringar.",
+      "Designade Biltemas kundterminal för EloView-skärmar med touch-gränssnitt.",
+      "Samarbetade tätt med designers, backend, stakeholders och POs i agila team.",
+    ],
+    skills: [
+      { title: "Frontend Development", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
+      { title: "CMS & Plattformar", items: ["Optimizely/Episerver", ".NET", "CSHTML", "Headless"] },
+      { title: "Analytics & Tracking", items: ["GA4", "GTM", "Cookiebot", "SEO", "Consent management", "Enhanced ecommerce"] },
+      { title: "Betalningslösningar", items: ["Adyen", "Klarna", "Qliro", "Resurs Bank"] },
+      { title: "Övrigt", items: ["Supabase", "Python", "Agile", "UX / Interaction Design", "Responsive design"] },
+    ],
+    educationTitle: "Informationsarkitektur",
+    educationText:
+      "Utbildning med fokus på interaktionsdesign, UX, frontendprogrammering, användbarhet och logisk gränssnittsdesign. Programmet inkluderade även Python-kurser.",
+    educationTags: ["Interaktionsdesign", "UX", "Frontend", "Användbarhet", "Python"],
+    projects: [
+      {
+        title: "Discgolfplattform",
+        text: "Personlig discgolfplattform byggd med fokus på modern frontendarkitektur, användbarhet och skalbara utvecklingsflöden.",
+        tech: ["Next.js", "TypeScript", "Supabase"],
+        link: true,
+      },
+      {
+        title: "Musik & kreativa projekt",
+        text: "Aktiv musiker i två band i Malmö. Ansvarar för bandens webbplatser och hela den digitala närvaron.",
+        tech: ["React", "TypeScript"],
+        ghost: true,
+      },
+    ],
+    strengths: [
+      "Stark frontend- och UX-mindset",
+      "Stor e-handelsplattform-erfarenhet",
+      "Analytics & tracking i fingrarna",
+      "Problemlösningsorienterad",
+      "Självgående och ansvarstagande",
+      "Erfaren i agil produktutveckling",
+      "Bro mellan teknik och affär",
+      "Passionerad för intuitiva upplevelser",
+    ],
+    languages: [
+      { name: "Svenska", level: "Modersmål", width: "100%" },
+      { name: "Engelska", level: "Professionell nivå", width: "85%" },
+    ],
+  },
+  en: {
+    location: "Malmö, Sweden",
+    labels: {
+      profile: "01 · Profile",
+      experience: "02 · Experience",
+      skills: "03 · Skills",
+      education: "04 · Education",
+      projects: "05 · Personal projects",
+      strengths: "06 · Strengths",
+      languages: "07 · Languages",
+    },
+    headline: ["Almost 6 years on", "Biltema's digital", "platforms."],
+    summary: [
+      "Senior Frontend Developer with deep experience in large-scale e-commerce, frontend architecture, analytics and customer-facing systems — built with React, TypeScript, Next.js and Optimizely.",
+      "Strong background in payment integrations (Adyen, Klarna, Qliro, Resurs Bank), GTM/GA4 implementations and modernising .NET systems into headless architecture. Driven by creating interfaces that combine usability, business value and technical quality.",
+    ],
+    period: "2020 – Present",
+    experienceIntro:
+      "Advanced from Junior to Senior and drove several business-critical projects on Biltema's digital platforms — e-commerce flows, analytics and modernising legacy .NET into modern headless architectures.",
+    experience: [
+      "Took part in developing Biltema's \"Pay & Collect\" solution.",
+      "Drove core parts of the e-commerce platform: product pages, cart, checkout and payment flows.",
+      "Worked extensively in Optimizely (formerly Episerver) connected to Biltema's web platform.",
+      "Integrated payment solutions: Adyen, Klarna, Qliro and Resurs Bank.",
+      "Built frontend applications with React, TypeScript, Redux and Next.js.",
+      "Handled legacy .NET/CSHTML and modern headless architectures in parallel.",
+      "Implemented tracking via GTM and GA4, incl. e-commerce tracking and Cookiebot consent.",
+      "Contributed to SEO improvements and frontend optimisations.",
+      "Designed Biltema's customer terminal for EloView screens with a touch interface.",
+      "Worked closely with designers, backend, stakeholders and POs in agile teams.",
+    ],
+    skills: [
+      { title: "Frontend Development", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
+      { title: "CMS & Platforms", items: ["Optimizely/Episerver", ".NET", "CSHTML", "Headless"] },
+      { title: "Analytics & Tracking", items: ["GA4", "GTM", "Cookiebot", "SEO", "Consent management", "Enhanced ecommerce"] },
+      { title: "Payment Solutions", items: ["Adyen", "Klarna", "Qliro", "Resurs Bank"] },
+      { title: "Other", items: ["Supabase", "Python", "Agile", "UX / Interaction Design", "Responsive design"] },
+    ],
+    educationTitle: "Information Architecture",
+    educationText:
+      "Education focused on interaction design, UX, frontend programming, usability and logical interface design. The programme also included Python courses.",
+    educationTags: ["Interaction Design", "UX", "Frontend", "Usability", "Python"],
+    projects: [
+      {
+        title: "Disc Golf Platform",
+        text: "Personal disc golf platform built with a focus on modern frontend architecture, usability and scalable development workflows.",
+        tech: ["Next.js", "TypeScript", "Supabase"],
+        link: true,
+      },
+      {
+        title: "Music & Creative Projects",
+        text: "Active musician in two bands in Malmö. Responsible for the bands' websites and their entire digital presence.",
+        tech: ["React", "TypeScript"],
+        ghost: true,
+      },
+    ],
+    strengths: [
+      "Strong frontend and UX mindset",
+      "Extensive e-commerce platform experience",
+      "Analytics & tracking at my fingertips",
+      "Problem-solving oriented",
+      "Self-driven and takes ownership",
+      "Experienced in agile product development",
+      "Bridge between tech and business",
+      "Passionate about intuitive experiences",
+    ],
+    languages: [
+      { name: "Swedish", level: "Native", width: "100%" },
+      { name: "English", level: "Professional proficiency", width: "85%" },
+    ],
+  },
+};
+
 const CV = () => {
   const rootRef = useCvAnimations();
+  const t = copy[useLang().lang];
 
   return (
     <div className="cv" ref={rootRef}>
@@ -29,7 +206,7 @@ const CV = () => {
               <span className="cv-hero__sep">·</span>
               <span className="cv-hero__location">
                 <span className="cv-hero__pulse" aria-hidden="true" />
-                Malmö, Sweden
+                {t.location}
               </span>
             </div>
             <div className="cv-hero__contacts" data-hero-reveal>
@@ -55,57 +232,39 @@ const CV = () => {
 
       {/* ── SUMMARY ── */}
       <section className="cv-manifesto" data-reveal>
-        <span className="cv-label">01 · Profil</span>
+        <span className="cv-label">{t.labels.profile}</span>
         <h2 className="cv-manifesto__headline">
-          <span>Nästan 6 år på</span>
-          <span>Biltemas digitala</span>
-          <em>plattformar.</em>
+          <span>{t.headline[0]}</span>
+          <span>{t.headline[1]}</span>
+          <em>{t.headline[2]}</em>
         </h2>
         <div className="cv-manifesto__body">
-          <p>
-            Senior Frontend Developer med djup erfarenhet av storskalig e-handel, frontend-arkitektur,
-            analytics och kundvända system — byggda med React, TypeScript, Next.js och Optimizely.
-          </p>
-          <p>
-            Stark bakgrund inom betalningsintegrationer (Adyen, Klarna, Qliro, Resurs Bank),
-            GTM/GA4-implementationer och modernisering av .NET-system till headless-arkitektur.
-            Drivs av att skapa gränssnitt som kombinerar användbarhet, affärsvärde och teknisk kvalitet.
-          </p>
+          {t.summary.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
       </section>
 
       {/* ── EXPERIENCE ── */}
       <section className="cv-exp" data-reveal>
-        <span className="cv-label">02 · Erfarenhet</span>
+        <span className="cv-label">{t.labels.experience}</span>
         <div className="cv-exp__card">
           <div className="cv-exp__head">
             <div>
               <h2 className="cv-exp__title">Senior Frontend Developer</h2>
               <p className="cv-exp__company">Biltema</p>
             </div>
-            <span className="cv-exp__period">2020 – Nu</span>
+            <span className="cv-exp__period">{t.period}</span>
           </div>
-          <p className="cv-exp__intro">
-            Avancerade från Junior till Senior och drev flertalet affärskritiska projekt inom
-            Biltemas digitala plattformar — e-handelsflöden, analytics och modernisering av legacy .NET
-            till moderna headless-arkitekturer.
-          </p>
+          <p className="cv-exp__intro">{t.experienceIntro}</p>
           <ul className="cv-exp__list">
-            <li>Deltog i utvecklingen av Biltemas "Pay &amp; Collect"-lösning.</li>
-            <li>Drev kärndelar av e-handelsplattformen: produktsidor, varukorg, kassa och betalflöden.</li>
-            <li>Jobbade extensivt i Optimizely (fd. Episerver) kopplat till Biltemas webbplattform.</li>
-            <li>Integrerade betalningslösningar: Adyen, Klarna, Qliro och Resurs Bank.</li>
-            <li>Byggde frontendapplikationer med React, TypeScript, Redux och Next.js.</li>
-            <li>Hanterade legacy .NET/CSHTML och moderna headless-arkitekturer parallellt.</li>
-            <li>Implementerade tracking via GTM och GA4, inkl. e-handelsspårning och Cookiebot consent.</li>
-            <li>Bidrog till SEO-förbättringar och frontend-optimeringar.</li>
-            <li>Designade Biltemas kundterminal för EloView-skärmar med touch-gränssnitt.</li>
-            <li>Samarbetade tätt med designers, backend, stakeholders och POs i agila team.</li>
+            {t.experience.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
           <div className="cv-exp__tech">
-            {["React", "TypeScript", "Redux", "Next.js", "Optimizely", ".NET", "CSHTML", "SCSS",
-              "GA4", "GTM", "Cookiebot", "Adyen", "Klarna", "Qliro", "Resurs Bank"].map((t) => (
-              <span key={t} className="cv-tag">{t}</span>
+            {EXPERIENCE_TECH.map((tech) => (
+              <span key={tech} className="cv-tag">{tech}</span>
             ))}
           </div>
         </div>
@@ -113,15 +272,9 @@ const CV = () => {
 
       {/* ── SKILLS ── */}
       <section className="cv-skills" data-reveal>
-        <span className="cv-label">03 · Kompetenser</span>
+        <span className="cv-label">{t.labels.skills}</span>
         <div className="cv-skills__grid">
-          {[
-            { title: "Frontend Development", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
-            { title: "CMS & Plattformar", items: ["Optimizely/Episerver", ".NET", "CSHTML", "Headless"] },
-            { title: "Analytics & Tracking", items: ["GA4", "GTM", "Cookiebot", "SEO", "Consent management", "Enhanced ecommerce"] },
-            { title: "Betalningslösningar", items: ["Adyen", "Klarna", "Qliro", "Resurs Bank"] },
-            { title: "Övrigt", items: ["Supabase", "Python", "Agile", "UX / Interaction Design", "Responsive design"] },
-          ].map((group) => (
+          {t.skills.map((group) => (
             <div key={group.title} className="cv-skills__card">
               <h3 className="cv-skills__cat">{group.title}</h3>
               <ul className="cv-skills__list">
@@ -135,22 +288,19 @@ const CV = () => {
       {/* ── TECH MARQUEE ── */}
       <div className="cv-marquee" aria-hidden="true">
         <div className="cv-marquee__track">
-          {TECH.map((t, i) => <span key={i}>{t}</span>)}
+          {TECH.map((tech, i) => <span key={i}>{tech}</span>)}
         </div>
       </div>
 
       {/* ── EDUCATION ── */}
       <section className="cv-edu" data-reveal>
-        <span className="cv-label">04 · Utbildning</span>
+        <span className="cv-label">{t.labels.education}</span>
         <div className="cv-edu__body">
-          <h2 className="cv-edu__title">Informationsarkitektur</h2>
-          <p className="cv-edu__text">
-            Utbildning med fokus på interaktionsdesign, UX, frontendprogrammering, användbarhet
-            och logisk gränssnittsdesign. Programmet inkluderade även Python-kurser.
-          </p>
+          <h2 className="cv-edu__title">{t.educationTitle}</h2>
+          <p className="cv-edu__text">{t.educationText}</p>
           <div className="cv-edu__tags">
-            {["Interaction Design", "UX", "Frontend", "Usability", "Python"].map((t) => (
-              <span key={t} className="cv-tag cv-tag--ghost">{t}</span>
+            {t.educationTags.map((tag) => (
+              <span key={tag} className="cv-tag cv-tag--ghost">{tag}</span>
             ))}
           </div>
         </div>
@@ -158,73 +308,46 @@ const CV = () => {
 
       {/* ── PROJECTS ── */}
       <section className="cv-projects" data-reveal>
-        <span className="cv-label">05 · Personliga projekt</span>
+        <span className="cv-label">{t.labels.projects}</span>
         <ul className="cv-projects__list">
-          <li className="cv-projects__card">
-            <div className="cv-projects__card-top">
-              <h3>Disc Golf Platform</h3>
-              <span className="cv-projects__arrow">↗</span>
-            </div>
-            <p>
-              Personlig discgolfplattform byggd med fokus på modern frontendarkitektur,
-              användbarhet och skalbara utvecklingsflöden.
-            </p>
-            <div className="cv-projects__tags">
-              {["Next.js", "TypeScript", "Supabase"].map((t) => (
-                <span key={t} className="cv-tag">{t}</span>
-              ))}
-            </div>
-          </li>
-          <li className="cv-projects__card">
-            <div className="cv-projects__card-top">
-              <h3>Musik &amp; Kreativa projekt</h3>
-            </div>
-            <p>
-              Aktiv musiker i två band i Malmö. Ansvarar för bandets webbplatser och
-              hela den digitala närvaron.
-            </p>
-            <div className="cv-projects__tags">
-              {["React", "TypeScript"].map((t) => (
-                <span key={t} className="cv-tag cv-tag--ghost">{t}</span>
-              ))}
-            </div>
-          </li>
+          {t.projects.map((project) => (
+            <li key={project.title} className="cv-projects__card">
+              <div className="cv-projects__card-top">
+                <h3>{project.title}</h3>
+                {project.link && <span className="cv-projects__arrow">↗</span>}
+              </div>
+              <p>{project.text}</p>
+              <div className="cv-projects__tags">
+                {project.tech.map((tech) => (
+                  <span key={tech} className={`cv-tag ${project.ghost ? "cv-tag--ghost" : ""}`}>
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))}
         </ul>
       </section>
 
       {/* ── STRENGTHS + LANGUAGES ── */}
       <section className="cv-bottom" data-reveal>
         <div className="cv-strengths">
-          <span className="cv-label">06 · Styrkor</span>
+          <span className="cv-label">{t.labels.strengths}</span>
           <ul>
-            {[
-              "Stark frontend- och UX-mindset",
-              "Stor e-handelsplattform-erfarenhet",
-              "Analytics & tracking i fingrarna",
-              "Problemlösningsorienterad",
-              "Självgående och ansvarstagande",
-              "Erfaren i agil produktutveckling",
-              "Bro mellan teknik och affär",
-              "Passionerad för intuitiva upplevelser",
-            ].map((s) => <li key={s}>{s}</li>)}
+            {t.strengths.map((s) => <li key={s}>{s}</li>)}
           </ul>
         </div>
         <div className="cv-langs">
-          <span className="cv-label">07 · Språk</span>
-          <div className="cv-langs__item">
-            <div className="cv-langs__row">
-              <span className="cv-langs__name">Svenska</span>
-              <span className="cv-langs__level">Modersmål</span>
+          <span className="cv-label">{t.labels.languages}</span>
+          {t.languages.map((language) => (
+            <div key={language.name} className="cv-langs__item">
+              <div className="cv-langs__row">
+                <span className="cv-langs__name">{language.name}</span>
+                <span className="cv-langs__level">{language.level}</span>
+              </div>
+              <div className="cv-langs__bar"><span style={{ width: language.width }} /></div>
             </div>
-            <div className="cv-langs__bar"><span style={{ width: "100%" }} /></div>
-          </div>
-          <div className="cv-langs__item">
-            <div className="cv-langs__row">
-              <span className="cv-langs__name">Engelska</span>
-              <span className="cv-langs__level">Professionell nivå</span>
-            </div>
-            <div className="cv-langs__bar"><span style={{ width: "85%" }} /></div>
-          </div>
+          ))}
         </div>
       </section>
 

@@ -1,14 +1,57 @@
-import { resume } from "../../data/resume";
+import { resumes } from "../../data/resume";
+import { useLang, type Lang } from "../../i18n/language";
 import "../../styles/document.scss";
 import "./resume.scss";
 
+const copy: Record<
+  Lang,
+  {
+    print: string;
+    profile: string;
+    experience: string;
+    education: string;
+    skills: string;
+    projects: string;
+    strengths: string;
+    languages: string;
+    tech: string;
+  }
+> = {
+  sv: {
+    print: "Skriv ut / spara som PDF",
+    profile: "Profil",
+    experience: "Arbetslivserfarenhet",
+    education: "Utbildning",
+    skills: "Kompetenser",
+    projects: "Egna projekt",
+    strengths: "Styrkor",
+    languages: "Språk",
+    tech: "Tekniker",
+  },
+  en: {
+    print: "Print / save as PDF",
+    profile: "Profile",
+    experience: "Work experience",
+    education: "Education",
+    skills: "Skills",
+    projects: "Personal projects",
+    strengths: "Strengths",
+    languages: "Languages",
+    tech: "Tech",
+  },
+};
+
 const Resume = () => {
+  const { lang } = useLang();
+  const t = copy[lang];
+  const resume = resumes[lang];
+
   return (
     <div className="doc-page">
       <div className="doc-toolbar">
         <p>CV – {resume.name}</p>
         <button type="button" onClick={() => window.print()}>
-          Skriv ut / spara som PDF
+          {t.print}
         </button>
       </div>
 
@@ -27,14 +70,14 @@ const Resume = () => {
         </header>
 
         <section className="doc-section">
-          <h2 className="doc-section__title">Profil</h2>
+          <h2 className="doc-section__title">{t.profile}</h2>
           {resume.profile.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </section>
 
         <section className="doc-section">
-          <h2 className="doc-section__title">Arbetslivserfarenhet</h2>
+          <h2 className="doc-section__title">{t.experience}</h2>
           {resume.experience.map((job) => (
             <div key={`${job.company}-${job.period}`} className="resume__entry">
               <div className="resume__entry-head">
@@ -51,14 +94,14 @@ const Resume = () => {
                 ))}
               </ul>
               <p className="resume__tech">
-                <strong>Tekniker:</strong> {job.tech.join(", ")}
+                <strong>{t.tech}:</strong> {job.tech.join(", ")}
               </p>
             </div>
           ))}
         </section>
 
         <section className="doc-section">
-          <h2 className="doc-section__title">Utbildning</h2>
+          <h2 className="doc-section__title">{t.education}</h2>
           {resume.education.map((education) => (
             <div key={education.title} className="resume__entry">
               <div className="resume__entry-head">
@@ -74,7 +117,7 @@ const Resume = () => {
         </section>
 
         <section className="doc-section">
-          <h2 className="doc-section__title">Kompetenser</h2>
+          <h2 className="doc-section__title">{t.skills}</h2>
           <dl className="resume__skills">
             {resume.skills.map((group) => (
               <div key={group.title}>
@@ -86,13 +129,13 @@ const Resume = () => {
         </section>
 
         <section className="doc-section">
-          <h2 className="doc-section__title">Egna projekt</h2>
+          <h2 className="doc-section__title">{t.projects}</h2>
           {resume.projects.map((project) => (
             <div key={project.title} className="resume__entry">
               <h3>{project.title}</h3>
               <p>{project.description}</p>
               <p className="resume__tech">
-                <strong>Tekniker:</strong> {project.tech.join(", ")}
+                <strong>{t.tech}:</strong> {project.tech.join(", ")}
               </p>
             </div>
           ))}
@@ -100,7 +143,7 @@ const Resume = () => {
 
         <div className="resume__columns">
           <section className="doc-section">
-            <h2 className="doc-section__title">Styrkor</h2>
+            <h2 className="doc-section__title">{t.strengths}</h2>
             <ul className="resume__bullets">
               {resume.strengths.map((strength) => (
                 <li key={strength}>{strength}</li>
@@ -109,7 +152,7 @@ const Resume = () => {
           </section>
 
           <section className="doc-section">
-            <h2 className="doc-section__title">Språk</h2>
+            <h2 className="doc-section__title">{t.languages}</h2>
             <dl className="resume__skills">
               {resume.languages.map((language) => (
                 <div key={language.name}>

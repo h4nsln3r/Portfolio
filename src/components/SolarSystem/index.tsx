@@ -1,21 +1,67 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
-import { allBodies } from "./bodies";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { getPlanets, sun, sunText } from "./bodies";
 import type { Phase, SystemRefs } from "./system";
 import Scene from "./Scene";
 import PlanetPanel from "./PlanetPanel";
-import TargetReadout from "./TargetReadout";
+import TargetReadout, { type ReadoutTarget } from "./TargetReadout";
 import WaterWorld from "./WaterWorld";
-import { setSpaceScrollLocked } from "../../hooks/useSpaceScroll";
+import { onLandingRequest } from "./landing";
+import { scrollSpaceToTop, setSpaceScrollLocked } from "../../hooks/useSpaceScroll";
+import { markReady } from "../Preloader/loading";
+import { useLang, type Lang } from "../../i18n/language";
 import "./solarsystem.scss";
 
+const copy: Record<
+  Lang,
+  { role: string; place: string; planet: string; land: string; dive: string; label: string }
+> = {
+  sv: {
+    role: "Webbutvecklare",
+    place: "Malmö",
+    planet: "Planet",
+    land: "Tryck för att landa",
+    dive: "Tryck för att dyka",
+    label: "Solsystem",
+  },
+  en: {
+    role: "Web Developer",
+    place: "Malmö",
+    planet: "Planet",
+    land: "Click to land",
+    dive: "Click to dive",
+    label: "Solar system",
+  },
+};
+
+// Shaders compile on the first frames, so wait for a few to settle before revealing the scene.
+const SceneReady = ({ onReady }: { onReady: () => void }) => {
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current === 4) {
+      markReady("scene");
+      onReady();
+    }
+  });
+  return null;
+};
+
 const SolarSystem = () => {
+  const { lang } = useLang();
+  const t = copy[lang];
   const [phase, setPhase] = useState<Phase>("orbit");
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [inFlight, setInFlight] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const hoverClear = useRef<number | null>(null);
+  const queuedLanding = useRef<string | null>(null);
+  const phaseRef = useRef(phase);
+  const selectedRef = useRef(selected);
+  phaseRef.current = phase;
+  selectedRef.current = selected;
 
   const system = useMemo<SystemRefs>(
     () => ({
@@ -27,8 +73,26 @@ const SolarSystem = () => {
     []
   );
 
-  const selectedBody = allBodies.find((body) => body.id === selected);
-  const hoveredBody = allBodies.find((body) => body.id === hovered) ?? null;
+  const bodies = getPlanets(lang);
+  const selectedBody = bodies.find((body) => body.id === selected);
+  const hoveredBody = bodies.find((body) => body.id === hovered) ?? null;
+  const readoutTarget: ReadoutTarget | null =
+    hovered === sun.id
+      ? {
+          id: sun.id,
+          title: sunText[lang].name,
+          text: sunText[lang].teaser,
+          colors: sun.colors,
+          glow: sun.glow,
+        }
+      : hoveredBody && {
+          id: hoveredBody.id,
+          title: `${t.planet}: ${hoveredBody.name}`,
+          text: hoveredBody.teaser,
+          hint: hoveredBody.underwater ? t.dive : t.land,
+          colors: hoveredBody.colors,
+          glow: hoveredBody.glow,
+        };
   const isFocused = phase !== "orbit";
   const isInteractive = phase === "orbit" && !inFlight;
   const isAbyss = selectedBody?.underwater === true;
@@ -43,6 +107,18 @@ const SolarSystem = () => {
     [phase, inFlight]
   );
 
+  const land = useCallback(
+    (id: string) => {
+      scrollSpaceToTop();
+      system.scroll.current = 0;
+      setInFlight(false);
+      setHovered(null);
+      setSelected(id);
+      setPhase("diving");
+    },
+    [system]
+  );
+
   const handleHover = useCallback(
     (id: string | null) => {
       if (inFlight) {
@@ -54,21 +130,10 @@ const SolarSystem = () => {
         setHovered(id);
         return;
       }
-      // Keep the readout alive long enough to move the cursor onto it.
-      hoverClear.current = window.setTimeout(() => setHovered(null), 280);
+      hoverClear.current = window.setTimeout(() => setHovered(null), 120);
     },
     [inFlight]
   );
-
-  const keepHover = useCallback((id: string) => {
-    if (hoverClear.current) window.clearTimeout(hoverClear.current);
-    setHovered(id);
-  }, []);
-
-  const releaseHover = useCallback(() => {
-    if (hoverClear.current) window.clearTimeout(hoverClear.current);
-    hoverClear.current = window.setTimeout(() => setHovered(null), 120);
-  }, []);
 
   useEffect(() => {
     const update = () => {
@@ -84,12 +149,36 @@ const SolarSystem = () => {
     };
   }, [system]);
 
-  const handleDiveComplete = useCallback(() => setPhase("inside"), []);
+  // Planets register their positions on mount, so wait for the scene before flying anywhere.
+  useEffect(() => {
+    if (!sceneReady) return;
+    return onLandingRequest((id) => {
+      const current = phaseRef.current;
+      if (current === "orbit") {
+        land(id);
+        return;
+      }
+      if (selectedRef.current === id && current !== "returning") return;
+      queuedLanding.current = id;
+      if (current === "inside") setPhase("returning");
+    });
+  }, [sceneReady, land]);
+
+  const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleDiveComplete = useCallback(
+    () => setPhase(queuedLanding.current ? "returning" : "inside"),
+    []
+  );
   const handleClose = useCallback(() => setPhase("returning"), []);
   const handleReturnComplete = useCallback(() => {
     setPhase("orbit");
     setSelected(null);
-  }, []);
+    const next = queuedLanding.current;
+    if (next) {
+      queuedLanding.current = null;
+      land(next);
+    }
+  }, [land]);
 
   useEffect(() => {
     if (!dragging) return;
@@ -134,7 +223,7 @@ const SolarSystem = () => {
   return (
     <section
       className={`solar ${stateClasses}`}
-      aria-label="Solsystem"
+      aria-label={t.label}
       onPointerDown={(event) => {
         if (event.target instanceof HTMLCanvasElement) setDragging(true);
       }}
@@ -157,6 +246,7 @@ const SolarSystem = () => {
             onDiveComplete={handleDiveComplete}
             onReturnComplete={handleReturnComplete}
           />
+          <SceneReady onReady={handleSceneReady} />
         </Suspense>
       </Canvas>
 
@@ -167,17 +257,12 @@ const SolarSystem = () => {
             <span className="solar__spark" />
           </p>
           <h1 className="solar__id">
-            <span className="solar__person">hannes linnér</span>
-            <span className="solar__role">webbutvecklare</span>
-            <span className="solar__place">malmö</span>
+            <span className="solar__person">Hannes Linnér</span>
+            <span className="solar__role">{t.role}</span>
+            <span className="solar__place">{t.place}</span>
           </h1>
         </div>
-        <TargetReadout
-          body={isInteractive ? hoveredBody : null}
-          onLand={handleSelect}
-          onKeep={keepHover}
-          onRelease={releaseHover}
-        />
+        <TargetReadout target={isInteractive ? readoutTarget : null} />
       </div>
 
       <div className="solar__scroll" aria-hidden="true">

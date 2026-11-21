@@ -2,6 +2,27 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowLeft, FaArrowRight, FaExternalLinkAlt, FaGithub } from "react-icons/fa";
 import type { CelestialBody, Project } from "./bodies";
+import { useLang, type Lang } from "../../i18n/language";
+
+const copy: Record<
+  Lang,
+  { back: string; descend: string; range: string; zoom: string; summit: string }
+> = {
+  sv: {
+    back: "Tillbaka till rymden",
+    descend: "Ner från toppen",
+    range: "Projektberg",
+    zoom: "Zooma till",
+    summit: "på toppen",
+  },
+  en: {
+    back: "Back to space",
+    descend: "Down from the peak",
+    range: "Project mountains",
+    zoom: "Zoom to",
+    summit: "on the summit",
+  },
+};
 
 type PlanetPanelProps = {
   body: CelestialBody;
@@ -88,6 +109,7 @@ const AlpineProjects = ({
   description,
   closing,
 }: AlpineProjectsProps) => {
+  const t = copy[useLang().lang];
   const [focused, setFocused] = useState<number | null>(null);
   const project = focused === null ? null : projects[focused];
   const zoomed = focused !== null;
@@ -124,7 +146,7 @@ const AlpineProjects = ({
           className="alpine-range__descend"
           onClick={() => setFocused(null)}
         >
-          <FaArrowLeft aria-hidden /> Ner från toppen
+          <FaArrowLeft aria-hidden /> {t.descend}
         </button>
       )}
 
@@ -147,7 +169,7 @@ const AlpineProjects = ({
             />
           </svg>
 
-          <div className="alpine-range__peaks" role="group" aria-label="Projektberg">
+          <div className="alpine-range__peaks" role="group" aria-label={t.range}>
             {projects.map((item, index) => {
               const shape = PEAK_SHAPES[index % PEAK_SHAPES.length];
               const selected = focused === index;
@@ -158,7 +180,7 @@ const AlpineProjects = ({
                   className={`alpine-peak ${selected ? "is-active" : ""}`}
                   style={{ "--peak-i": index } as CSSProperties}
                   aria-pressed={selected}
-                  aria-label={`Zooma till ${item.name}`}
+                  aria-label={`${t.zoom} ${item.name}`}
                   tabIndex={zoomed && !selected ? -1 : 0}
                   onClick={() => setFocused(index)}
                 >
@@ -257,7 +279,7 @@ const AlpineProjects = ({
 
       {project && (
         <article className="alpine-range__summit" key={project.name}>
-          <p className="alpine-range__summit-kicker">på toppen</p>
+          <p className="alpine-range__summit-kicker">{t.summit}</p>
           <h3>{project.name}</h3>
           <p>{project.description}</p>
           <p className="alpine-range__tech">{project.tech.join(" · ")}</p>
@@ -278,6 +300,7 @@ const AlpineProjects = ({
 };
 
 const PlanetPanel = ({ body, closing, onClose }: PlanetPanelProps) => {
+  const t = copy[useLang().lang];
   const closeButton = useRef<HTMLButtonElement>(null);
   const isAlpineProjects = body.climate === "alpine" && (body.projects?.length ?? 0) > 0;
 
@@ -314,7 +337,7 @@ const PlanetPanel = ({ body, closing, onClose }: PlanetPanelProps) => {
       )}
 
       <button ref={closeButton} className="planet-panel__back" onClick={onClose}>
-        <FaArrowLeft aria-hidden /> Tillbaka till rymden
+        <FaArrowLeft aria-hidden /> {t.back}
       </button>
 
       {isAlpineProjects && body.projects ? (

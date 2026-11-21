@@ -163,6 +163,11 @@ const Planet = ({
     onHover(planet.id);
   };
 
+  const handleMove = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    if (hovered !== planet.id) onHover(planet.id);
+  };
+
   const handleOut = () => {
     if (hovered === planet.id) onHover(null);
   };
@@ -213,6 +218,7 @@ const Planet = ({
 
         <mesh
           onPointerOver={handleOver}
+          onPointerMove={handleMove}
           onPointerOut={handleOut}
           onClick={handleClick}
         >

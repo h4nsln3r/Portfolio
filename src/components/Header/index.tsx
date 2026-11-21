@@ -1,15 +1,35 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { setSpaceScrollLocked } from "../../hooks/useSpaceScroll";
+import { MENU_PLANET_IDS, getPlanets } from "../SolarSystem/bodies";
+import { requestLanding } from "../SolarSystem/landing";
+import { LANGUAGES, useLang, type Lang } from "../../i18n/language";
 import "./header.scss";
 
 const reduced =
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `menu-overlay__link ${isActive ? "menu-overlay__link--active" : ""}`;
+const copy: Record<
+  Lang,
+  { role: string; open: string; close: string; nav: string; language: string }
+> = {
+  sv: {
+    role: "Webbutvecklare",
+    open: "Öppna meny",
+    close: "Stäng meny",
+    nav: "Huvudmeny",
+    language: "Språk",
+  },
+  en: {
+    role: "Web Developer",
+    open: "Open menu",
+    close: "Close menu",
+    nav: "Main navigation",
+    language: "Language",
+  },
+};
 
 const setScrollLocked = (locked: boolean) => {
   document.documentElement.style.overflow = locked ? "hidden" : "";
@@ -18,6 +38,9 @@ const setScrollLocked = (locked: boolean) => {
 
 const Header = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { lang, setLang } = useLang();
+  const t = copy[lang];
   const isStart = pathname === "/";
   const [open, setOpen] = useState(false);
 
@@ -93,18 +116,23 @@ const Header = () => {
     setOpen(false);
   };
 
-  const routes = [
-    ...(isStart ? [] : [{ to: "/", label: "Hem" }]),
-    { to: "/profil", label: "Profil" },
-    { to: "/cv", label: "CV" },
-    { to: "/brev", label: "Personligt brev" },
-  ];
+  const menuPlanets = getPlanets(lang).filter((planet) => MENU_PLANET_IDS.includes(planet.id));
+
+  const goToPlanet = (id: string) => {
+    close();
+    if (!isStart) navigate("/");
+    requestLanding(id);
+  };
 
   return (
     <header className={`header ${isStart ? "header--overlay" : ""}`}>
       <div className="header__brand">
         <Link to="/" className="header__title-link">
-          <p className="header__title">hannes linnér · webbutvecklare · malmö</p>
+          <p className="header__title">
+            <span className="header__name">Hannes Linnér</span>
+            <span>{t.role}</span>
+            <span>Malmö</span>
+          </p>
         </Link>
       </div>
 
@@ -112,7 +140,7 @@ const Header = () => {
         ref={toggleRef}
         type="button"
         className={`menu-toggle ${open ? "menu-toggle--open" : ""}`}
-        aria-label={open ? "Stäng meny" : "Öppna meny"}
+        aria-label={open ? t.close : t.open}
         aria-expanded={open}
         aria-controls="main-menu"
         onClick={() => setOpen((o) => !o)}
@@ -135,23 +163,44 @@ const Header = () => {
         }}
       >
         <div className="menu-overlay__glow" aria-hidden="true" />
-        <nav className="menu-overlay__nav" aria-label="Main navigation">
+        <nav className="menu-overlay__nav" aria-label={t.nav}>
           <ul>
-            {routes.map((r) => (
-              <li key={r.to} className="menu-overlay__item">
-                <NavLink
-                  to={r.to}
-                  end={r.to === "/"}
-                  className={navLinkClass}
+            {menuPlanets.map((planet) => (
+              <li key={planet.id} className="menu-overlay__item">
+                <button
+                  type="button"
+                  className="menu-overlay__link"
+                  style={{ "--planet-glow": planet.glow } as CSSProperties}
                   data-menu-item
                   tabIndex={open ? 0 : -1}
-                  onClick={close}
+                  onClick={() => goToPlanet(planet.id)}
                 >
-                  {r.label}
-                </NavLink>
+                  <span className="menu-overlay__dot" aria-hidden="true" />
+                  {planet.name}
+                </button>
               </li>
             ))}
           </ul>
+
+          <div className="menu-overlay__lang-wrap">
+            <div className="menu-overlay__lang" role="group" aria-label={t.language} data-menu-item>
+              {LANGUAGES.map((option) => (
+                <button
+                  key={option.code}
+                  type="button"
+                  lang={option.code}
+                  className={`menu-overlay__lang-option ${
+                    lang === option.code ? "menu-overlay__lang-option--active" : ""
+                  }`}
+                  aria-pressed={lang === option.code}
+                  tabIndex={open ? 0 : -1}
+                  onClick={() => setLang(option.code)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </nav>
       </div>
     </header>

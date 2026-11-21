@@ -1,3 +1,5 @@
+import type { Lang } from "../i18n/language";
+
 export type LetterContent = {
   greeting: string;
   paragraphs: string[];
@@ -20,7 +22,7 @@ export type CompanyLetter = {
   closing?: string;
 };
 
-export const generalLetter: LetterContent = {
+const generalLetterSv: LetterContent = {
   greeting: "Hej!",
   paragraphs: [
     "Jag heter Hannes Linnér och är frontendutvecklare med nästan sex års erfarenhet från Biltema, där jag har vuxit från junior till senior utvecklare. Där har jag arbetat med allt från produktsidor, varukorg och kassa till betalintegrationer, analytics och kundterminaler i butik.",
@@ -33,9 +35,28 @@ export const generalLetter: LetterContent = {
   closing: "Med vänliga hälsningar",
 };
 
+const generalLetterEn: LetterContent = {
+  greeting: "Hi!",
+  paragraphs: [
+    "My name is Hannes Linnér and I'm a frontend developer with almost six years of experience at Biltema, where I grew from junior to senior developer. There I've worked on everything from product pages, cart and checkout to payment integrations, analytics and in-store customer terminals.",
+    "What I enjoy most is where technology and user experience meet. I have a background in information architecture and interaction design, and it shows in how I work: I want to understand why something is being built, who it's for and how we can make it easy to use – not just that the code works.",
+    "Technically I'm most at home in React, TypeScript and Next.js, but I'm also used to working in older .NET environments and Optimizely, and to modernising them step by step towards headless solutions. I've implemented payment flows with Adyen, Klarna, Qliro and Resurs Bank, and set up tracking with GTM, GA4 and Cookiebot.",
+    "As a colleague I'm self-driven and take ownership, but I'm at my best in teams where we help each other. I've worked closely with designers, backend developers, product owners and the business, and I like being the link between technology and business.",
+    "Outside work I play in two bands in Malmö and look after their websites, and I like building my own projects – right now a disc golf platform in Next.js and Supabase.",
+    "I'd be happy to tell you more about how I can contribute to your team. Thank you for taking the time to read this!",
+  ],
+  closing: "Kind regards",
+};
+
+export const generalLetters: Record<Lang, LetterContent> = {
+  sv: generalLetterSv,
+  en: generalLetterEn,
+};
+
 /**
  * One entry per application. The key becomes the URL: /brev/<key>
  * Use lowercase letters, digits and dashes in keys.
+ * Company letters are written in one language and are not affected by the language switch.
  */
 export const companyLetters: Record<string, CompanyLetter> = {
   boxt: {

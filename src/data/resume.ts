@@ -1,3 +1,5 @@
+import type { Lang } from "../i18n/language";
+
 export type ResumeContact = {
   label: string;
   value: string;
@@ -27,7 +29,26 @@ export type ResumeProject = {
   tech: string[];
 };
 
-export const resume = {
+export type Resume = {
+  name: string;
+  title: string;
+  location: string;
+  contacts: ResumeContact[];
+  profile: string[];
+  experience: ResumeJob[];
+  education: ResumeEducation[];
+  skills: { title: string; items: string[] }[];
+  projects: ResumeProject[];
+  strengths: string[];
+  languages: { name: string; level: string }[];
+};
+
+const biltemaTech = [
+  "React", "TypeScript", "Redux", "Next.js", "Optimizely", ".NET", "CSHTML", "SCSS",
+  "GA4", "GTM", "Cookiebot", "Adyen", "Klarna", "Qliro", "Resurs Bank",
+];
+
+const sv: Resume = {
   name: "Hannes Linnér",
   title: "Senior Frontend Developer",
   location: "Malmö",
@@ -35,7 +56,7 @@ export const resume = {
     { label: "E-post", value: "hannes.linner@gmail.com", href: "mailto:hannes.linner@gmail.com" },
     { label: "GitHub", value: "github.com/h4nsln3r", href: "https://github.com/h4nsln3r" },
     { label: "Ort", value: "Malmö, Sverige" },
-  ] as ResumeContact[],
+  ],
 
   profile: [
     "Senior Frontend Developer med nästan sex års erfarenhet från Biltema, där jag arbetat med storskalig e-handel, frontendarkitektur, analytics och kundnära system.",
@@ -62,12 +83,9 @@ export const resume = {
         "Designade och utvecklade Biltemas kundterminaler i butik (EloView) med touchanpassade gränssnitt.",
         "Samarbetade tätt med designers, backendutvecklare, verksamhet och produktägare i agila team.",
       ],
-      tech: [
-        "React", "TypeScript", "Redux", "Next.js", "Optimizely", ".NET", "CSHTML", "SCSS",
-        "GA4", "GTM", "Cookiebot", "Adyen", "Klarna", "Qliro", "Resurs Bank",
-      ],
+      tech: biltemaTech,
     },
-  ] as ResumeJob[],
+  ],
 
   education: [
     {
@@ -75,7 +93,7 @@ export const resume = {
       description:
         "Fokus på interaktionsdesign, UX, frontendutveckling, användbarhet och logisk gränssnittsdesign. Programmet innehöll även programmeringskurser i Python.",
     },
-  ] as ResumeEducation[],
+  ],
 
   skills: [
     { title: "Frontend", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
@@ -98,7 +116,7 @@ export const resume = {
         "Aktiv musiker i två band i Malmö. Ansvarar för bandens webbplatser och digitala närvaro.",
       tech: ["React", "TypeScript"],
     },
-  ] as ResumeProject[],
+  ],
 
   strengths: [
     "Stark frontend- och UX-känsla",
@@ -115,3 +133,91 @@ export const resume = {
     { name: "Engelska", level: "Professionell nivå" },
   ],
 };
+
+const en: Resume = {
+  name: "Hannes Linnér",
+  title: "Senior Frontend Developer",
+  location: "Malmö",
+  contacts: [
+    { label: "Email", value: "hannes.linner@gmail.com", href: "mailto:hannes.linner@gmail.com" },
+    { label: "GitHub", value: "github.com/h4nsln3r", href: "https://github.com/h4nsln3r" },
+    { label: "Location", value: "Malmö, Sweden" },
+  ],
+
+  profile: [
+    "Senior Frontend Developer with almost six years of experience at Biltema, working with large-scale e-commerce, frontend architecture, analytics and customer-facing systems.",
+    "Comfortable with modern tools like React, TypeScript and Next.js, as well as Optimizely (formerly Episerver) and .NET-based environments. Strong background in payment integrations, GTM/GA4 and scalable e-commerce solutions.",
+    "Driven by creating intuitive user experiences, solving complex interface problems and building frontends that combine usability, business value and technical quality.",
+  ],
+
+  experience: [
+    {
+      title: "Senior Frontend Developer",
+      company: "Biltema",
+      period: "2020 – present",
+      description:
+        "Advanced from Junior to Senior Frontend Developer and contributed to several business-critical projects in e-commerce and customer experience, including the modernisation from traditional .NET solutions to headless applications.",
+      highlights: [
+        "Took part in developing and launching Biltema's \"Pay & Collect\".",
+        "Developed and maintained core parts of the web shop: product pages, cart, checkout and payment flows.",
+        "Worked in Optimizely (formerly Episerver) connected to Biltema's web platform.",
+        "Integrated payment providers: Adyen, Klarna, Qliro and Resurs Bank.",
+        "Built frontend applications with React, TypeScript, Redux and Next.js.",
+        "Worked in legacy .NET/CSHTML and new headless architectures in parallel.",
+        "Implemented tracking with GTM and GA4, including e-commerce tracking and consent via Cookiebot.",
+        "Contributed to SEO improvements and frontend optimisations.",
+        "Designed and developed Biltema's in-store customer terminals (EloView) with touch-friendly interfaces.",
+        "Worked closely with designers, backend developers, the business and product owners in agile teams.",
+      ],
+      tech: biltemaTech,
+    },
+  ],
+
+  education: [
+    {
+      title: "Information Architecture",
+      description:
+        "Focused on interaction design, UX, frontend development, usability and logical interface design. The programme also included programming courses in Python.",
+    },
+  ],
+
+  skills: [
+    { title: "Frontend", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
+    { title: "CMS & platforms", items: ["Optimizely/Episerver", ".NET", "CSHTML", "Headless"] },
+    { title: "Analytics & tracking", items: ["GA4", "GTM", "Cookiebot", "Enhanced ecommerce", "SEO", "Consent management"] },
+    { title: "Payment solutions", items: ["Adyen", "Klarna", "Qliro", "Resurs Bank"] },
+    { title: "Other", items: ["Supabase", "Python (basic)", "Responsive design", "UX/interaction design", "Agile"] },
+  ],
+
+  projects: [
+    {
+      title: "Disc golf platform",
+      description:
+        "Personal disc golf platform focused on modern frontend architecture, usability and scalable development workflows.",
+      tech: ["Next.js", "TypeScript", "Supabase"],
+    },
+    {
+      title: "Music & creative projects",
+      description:
+        "Active musician in two bands in Malmö. Responsible for the bands' websites and digital presence.",
+      tech: ["React", "TypeScript"],
+    },
+  ],
+
+  strengths: [
+    "Strong frontend and UX sense",
+    "Experienced with large-scale e-commerce platforms",
+    "Solid understanding of analytics and tracking",
+    "Problem solver",
+    "Self-driven and takes ownership",
+    "Used to agile product development",
+    "Bridges technology and business",
+  ],
+
+  languages: [
+    { name: "Swedish", level: "Native" },
+    { name: "English", level: "Professional proficiency" },
+  ],
+};
+
+export const resumes: Record<Lang, Resume> = { sv, en };

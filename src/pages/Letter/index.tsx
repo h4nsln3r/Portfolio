@@ -1,13 +1,53 @@
 import { useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
-import { companyLetters, generalLetter } from "../../data/letters";
-import { resume } from "../../data/resume";
+import { companyLetters, generalLetters } from "../../data/letters";
+import { resumes } from "../../data/resume";
+import { useLang, type Lang } from "../../i18n/language";
 import portrait from "../../assets/portrait.jpg";
 import "../../styles/document.scss";
 import "./letter.scss";
 
+const copy: Record<
+  Lang,
+  {
+    title: string;
+    copied: string;
+    copy: string;
+    print: string;
+    to: string;
+    application: string;
+    jobAd: string;
+    dateLocale: string;
+  }
+> = {
+  sv: {
+    title: "Personligt brev",
+    copied: "Länk kopierad!",
+    copy: "Kopiera länk",
+    print: "Skriv ut / spara som PDF",
+    to: "Till",
+    application: "Ansökan",
+    jobAd: "Se annonsen ↗",
+    dateLocale: "sv-SE",
+  },
+  en: {
+    title: "Cover letter",
+    copied: "Link copied!",
+    copy: "Copy link",
+    print: "Print / save as PDF",
+    to: "To",
+    application: "Application",
+    jobAd: "View the job ad ↗",
+    dateLocale: "en-GB",
+  },
+};
+
 const Letter = () => {
   const { company: companyKey } = useParams();
+  const { lang } = useLang();
+  const t = copy[lang];
+  const resume = resumes[lang];
+  const generalLetter = generalLetters[lang];
   const [copied, setCopied] = useState(false);
 
   const company = companyKey ? companyLetters[companyKey.toLowerCase()] : undefined;
@@ -23,7 +63,7 @@ const Letter = () => {
     ...(company?.outro ?? []),
   ];
   const closing = company?.closing ?? generalLetter.closing;
-  const date = new Date().toLocaleDateString("sv-SE", {
+  const date = new Date().toLocaleDateString(t.dateLocale, {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -38,13 +78,16 @@ const Letter = () => {
   return (
     <div className="doc-page">
       <div className="doc-toolbar">
-        <p>Personligt brev{company ? ` – ${company.company}` : ""}</p>
+        <p>
+          {t.title}
+          {company ? ` – ${company.company}` : ""}
+        </p>
         <div className="letter__actions">
           <button type="button" onClick={copyLink}>
-            {copied ? "Länk kopierad!" : "Kopiera länk"}
+            {copied ? t.copied : t.copy}
           </button>
           <button type="button" onClick={() => window.print()}>
-            Skriv ut / spara som PDF
+            {t.print}
           </button>
         </div>
       </div>
@@ -75,7 +118,7 @@ const Letter = () => {
             </p>
             {company && (
               <p>
-                Till: <strong>{company.company}</strong>
+                {t.to}: <strong>{company.company}</strong>
               </p>
             )}
           </div>
@@ -83,10 +126,10 @@ const Letter = () => {
 
         {company?.role && (
           <h1 className="letter__subject">
-            Ansökan: {company.role}
+            {t.application}: {company.role}
             {company.jobUrl && (
               <a className="letter__job-link" href={company.jobUrl} target="_blank" rel="noreferrer">
-                Se annonsen ↗
+                {t.jobAd}
               </a>
             )}
           </h1>

@@ -5,12 +5,14 @@ import Resume from "./pages/Resume";
 import Letter from "./pages/Letter";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import Preloader from "./components/Preloader";
 
 const Routing = () => {
   const { pathname } = useLocation();
 
   return (
     <div className="app-shell">
+      <Preloader />
       <Header />
       <main className="app-content">
         <Routes>

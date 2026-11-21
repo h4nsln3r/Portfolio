@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { FaArrowUp } from "react-icons/fa";
 import type { CelestialBody } from "./bodies";
+import { useLang, type Lang } from "../../i18n/language";
 
 type WaterWorldProps = {
   body: CelestialBody;
@@ -8,22 +9,67 @@ type WaterWorldProps = {
   onClose: () => void;
 };
 
-const floatingNotes = [
+const copy: Record<
+  Lang,
   {
-    title: "Musik under ytan",
-    text: "Två band i Malmö. Scener, övningsrum och låtar som växer fram när ingen tittar.",
+    up: string;
+    title: string;
+    ingress: string;
+    hint: string;
+    depths: string;
+    notes: { title: string; text: string }[];
+  }
+> = {
+  sv: {
+    up: "Upp till ytan",
+    title: "Under ytan",
+    ingress:
+      "Här finns det som inte syns på CV:t först. Det som håller igång resten — musik, banor i skogen och grejer som byggs när det är tyst.",
+    hint: "Scrolla ner för att dyka djupare",
+    depths:
+      "Ju längre ner man kommer, desto tystare blir det. Det är där idéerna får plats att växa utan brådska.",
+    notes: [
+      {
+        title: "Musik under ytan",
+        text: "Två band i Malmö. Scener, övningsrum och låtar som växer fram när ingen tittar.",
+      },
+      {
+        title: "Discgolf i skogen",
+        text: "Banor, rundor och siffror. En plats där fokus blir tyst och konkret.",
+      },
+      {
+        title: "Bygga på natten",
+        text: "Sidoprojekt som börjar som idéer och blir riktiga grejer när dagen är slut.",
+      },
+    ],
   },
-  {
-    title: "Discgolf i skogen",
-    text: "Banor, rundor och siffror. En plats där fokus blir tyst och konkret.",
+  en: {
+    up: "Up to the surface",
+    title: "Beneath the surface",
+    ingress:
+      "This is what you don't see on the CV at first. The things that keep everything else going — music, courses in the forest and stuff built when it's quiet.",
+    hint: "Scroll down to dive deeper",
+    depths:
+      "The deeper you go, the quieter it gets. That's where ideas get room to grow without hurry.",
+    notes: [
+      {
+        title: "Music beneath the surface",
+        text: "Two bands in Malmö. Stages, rehearsal rooms and songs that grow when nobody's looking.",
+      },
+      {
+        title: "Disc golf in the forest",
+        text: "Courses, rounds and numbers. A place where focus gets quiet and concrete.",
+      },
+      {
+        title: "Building at night",
+        text: "Side projects that start as ideas and become real things once the day is over.",
+      },
+    ],
   },
-  {
-    title: "Bygga på natten",
-    text: "Sidoprojekt som börjar som idéer och blir riktiga grejer när dagen är slut.",
-  },
-];
+};
 
 const WaterWorld = ({ body, closing, onClose }: WaterWorldProps) => {
+  const t = copy[useLang().lang];
   const closeButton = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -124,7 +170,7 @@ const WaterWorld = ({ body, closing, onClose }: WaterWorldProps) => {
       aria-labelledby="water-world-title"
     >
       <button ref={closeButton} className="water-world__back" onClick={onClose}>
-        <FaArrowUp aria-hidden /> Upp till ytan
+        <FaArrowUp aria-hidden /> {t.up}
       </button>
 
       <div className="water-world__scroll" style={{ overflowY: closing ? "hidden" : "auto" }}>
@@ -161,16 +207,13 @@ const WaterWorld = ({ body, closing, onClose }: WaterWorldProps) => {
           <div className="water-world__content">
             <p className="water-world__kind">{body.kind}</p>
             <h2 id="water-world-title" className="water-world__title">
-              Under ytan
+              {t.title}
             </h2>
-            <p className="water-world__ingress">
-              Här finns det som inte syns på CV:t först. Det som håller igång resten —
-              musik, banor i skogen och grejer som byggs när det är tyst.
-            </p>
-            <p className="water-world__scroll-hint">Scrolla ner för att dyka djupare</p>
+            <p className="water-world__ingress">{t.ingress}</p>
+            <p className="water-world__scroll-hint">{t.hint}</p>
 
             <ul className="water-world__notes">
-              {floatingNotes.map((note, index) => (
+              {t.notes.map((note, index) => (
                 <li
                   key={note.title}
                   className="water-world__note"
@@ -184,10 +227,7 @@ const WaterWorld = ({ body, closing, onClose }: WaterWorldProps) => {
           </div>
 
           <div className="water-world__depths">
-            <p>
-              Ju längre ner man kommer, desto tystare blir det. Det är där idéerna får
-              plats att växa utan brådska.
-            </p>
+            <p>{t.depths}</p>
           </div>
         </section>
       </div>
