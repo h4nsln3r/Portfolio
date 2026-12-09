@@ -5,14 +5,14 @@ import "./cv.scss";
 
 const TECH = [
   "React", "TypeScript", "Next.js", "Redux", "SCSS", "Optimizely",
-  ".NET", "GA4", "GTM", "Adyen", "Klarna", "Supabase", "Cookiebot",
+  ".NET", "GA4", "GTM", "Adyen", "Klarna", "Supabase",
   "React", "TypeScript", "Next.js", "Redux", "SCSS", "Optimizely",
-  ".NET", "GA4", "GTM", "Adyen", "Klarna", "Supabase", "Cookiebot",
+  ".NET", "GA4", "GTM", "Adyen", "Klarna", "Supabase",
 ];
 
 const EXPERIENCE_TECH = [
   "React", "TypeScript", "Redux", "Next.js", "Optimizely", ".NET", "CSHTML", "SCSS",
-  "GA4", "GTM", "Cookiebot", "Adyen", "Klarna", "Qliro", "Resurs Bank",
+  "GA4", "GTM", "Adyen", "Klarna", "Qliro", "Resurs Bank",
 ];
 
 type ProfileCopy = {
@@ -67,17 +67,18 @@ const copy: Record<Lang, ProfileCopy> = {
       "Integrerade betalningslösningar: Adyen, Klarna, Qliro och Resurs Bank.",
       "Byggde frontendapplikationer med React, TypeScript, Redux och Next.js.",
       "Hanterade legacy .NET/CSHTML och moderna headless-arkitekturer parallellt.",
-      "Implementerade tracking via GTM och GA4, inkl. e-handelsspårning och Cookiebot consent.",
+      "Implementerade tracking via GTM och GA4, inkl. e-handelsspårning och en egen consent-lösning för att följa lagkraven.",
+      "Har på senare tid arbetat med tillgänglighetskraven.",
       "Bidrog till SEO-förbättringar och frontend-optimeringar.",
-      "Designade Biltemas kundterminal för EloView-skärmar med touch-gränssnitt.",
+      "Designade HittaLätt (FindEasy) för touchskärmarna i butik, och Biltemas mobilapp.",
       "Samarbetade tätt med designers, backend, stakeholders och POs i agila team.",
     ],
     skills: [
       { title: "Frontend Development", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
       { title: "CMS & Plattformar", items: ["Optimizely/Episerver", ".NET", "CSHTML", "Headless"] },
-      { title: "Analytics & Tracking", items: ["GA4", "GTM", "Cookiebot", "SEO", "Consent management", "Enhanced ecommerce"] },
+      { title: "Analytics & Tracking", items: ["GA4", "GTM", "SEO", "Consent", "Enhanced ecommerce"] },
       { title: "Betalningslösningar", items: ["Adyen", "Klarna", "Qliro", "Resurs Bank"] },
-      { title: "Övrigt", items: ["Supabase", "Python", "Agile", "UX / Interaction Design", "Responsive design"] },
+      { title: "Övrigt", items: ["Supabase", "Python", "Agile", "UX / Interaction Design", "Responsive design", "Tillgänglighet"] },
     ],
     educationTitle: "Informationsarkitektur",
     educationText:
@@ -138,17 +139,18 @@ const copy: Record<Lang, ProfileCopy> = {
       "Integrated payment solutions: Adyen, Klarna, Qliro and Resurs Bank.",
       "Built frontend applications with React, TypeScript, Redux and Next.js.",
       "Handled legacy .NET/CSHTML and modern headless architectures in parallel.",
-      "Implemented tracking via GTM and GA4, incl. e-commerce tracking and Cookiebot consent.",
+      "Implemented tracking via GTM and GA4, incl. e-commerce tracking and a custom consent solution to meet legal requirements.",
+      "Recently working with accessibility requirements.",
       "Contributed to SEO improvements and frontend optimisations.",
-      "Designed Biltema's customer terminal for EloView screens with a touch interface.",
+      "Designed HittaLätt (FindEasy) for the in-store touch screens, and Biltema's mobile app.",
       "Worked closely with designers, backend, stakeholders and POs in agile teams.",
     ],
     skills: [
       { title: "Frontend Development", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
       { title: "CMS & Platforms", items: ["Optimizely/Episerver", ".NET", "CSHTML", "Headless"] },
-      { title: "Analytics & Tracking", items: ["GA4", "GTM", "Cookiebot", "SEO", "Consent management", "Enhanced ecommerce"] },
+      { title: "Analytics & Tracking", items: ["GA4", "GTM", "SEO", "Consent", "Enhanced ecommerce"] },
       { title: "Payment Solutions", items: ["Adyen", "Klarna", "Qliro", "Resurs Bank"] },
-      { title: "Other", items: ["Supabase", "Python", "Agile", "UX / Interaction Design", "Responsive design"] },
+      { title: "Other", items: ["Supabase", "Python", "Agile", "UX / Interaction Design", "Responsive design", "Accessibility"] },
     ],
     educationTitle: "Information Architecture",
     educationText:

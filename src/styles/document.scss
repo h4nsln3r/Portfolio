@@ -24,6 +24,13 @@ $ink-rule: #dcd9e3;
     margin: 0;
   }
 
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
   button,
   a {
     font: inherit;
@@ -39,6 +46,38 @@ $ink-rule: #dcd9e3;
     &:hover {
       border-color: $primary-color;
       color: $primary-color;
+    }
+  }
+
+  &__lang {
+    display: inline-flex;
+    padding: 0.2rem;
+    border: 1px solid $border-color;
+    border-radius: 999px;
+
+    button {
+      border: 0;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      color: $muted-color;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+
+      &:hover,
+      &:focus-visible {
+        border-color: transparent;
+        color: $text-color;
+      }
+
+      &.is-active {
+        background: $primary-color;
+        color: $secondary-color;
+
+        &:hover,
+        &:focus-visible {
+          color: $secondary-color;
+        }
+      }
     }
   }
 }

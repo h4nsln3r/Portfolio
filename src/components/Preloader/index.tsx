@@ -11,6 +11,7 @@ const EXIT_DURATION = 1300;
 const copy: Record<
   Lang,
   {
+    welcome: string;
     role: string;
     loaded: string;
     loading: (percent: number) => string;
@@ -18,6 +19,7 @@ const copy: Record<
   }
 > = {
   sv: {
+    welcome: "Välkommen till",
     role: "Webbutvecklare · Malmö",
     loaded: "Sidan har laddats",
     loading: (percent) => `Laddar sidan, ${percent} procent`,
@@ -29,6 +31,7 @@ const copy: Record<
     ],
   },
   en: {
+    welcome: "Welcome to",
     role: "Web Developer · Malmö",
     loaded: "Page loaded",
     loading: (percent) => `Loading page, ${percent} percent`,
@@ -118,6 +121,8 @@ const Preloader = () => {
 
   useEffect(() => {
     if (!leaving) return;
+    window.removeEventListener("wheel", blockScroll, { capture: true });
+    window.removeEventListener("touchmove", blockScroll, { capture: true });
     window.scrollTo(0, 0);
     document.documentElement.classList.remove("is-preloading");
     const timer = window.setTimeout(() => setDone(true), EXIT_DURATION);
@@ -151,7 +156,8 @@ const Preloader = () => {
         </div>
 
         <p className="preloader__name">
-          <span>Hannes Linnér</span>
+          <span className="preloader__welcome">{t.welcome}</span>
+          <span className="preloader__title">Hannes Linnér</span>
           <span className="preloader__role">{t.role}</span>
         </p>
 

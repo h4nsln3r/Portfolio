@@ -170,7 +170,7 @@ const planetText: Record<Lang, Record<string, PlanetText>> = {
       kind: "Planet · Arkiv",
       tagline: "En blå fjällmålning av saker jag byggt",
       description:
-        "Sjö, skog och blå fjäll. Klicka på en topp för att zooma dit och läsa om projektet.",
+        "Å som rinner till en sjö, skog och blå fjäll. Klicka på en topp för att zooma dit och läsa om projektet.",
       teaser: "En planet med saker som jag byggt",
       facts: [
         { label: "Repon", value: "12 publika" },
@@ -235,7 +235,7 @@ const planetText: Record<Lang, Record<string, PlanetText>> = {
       kind: "Planet · Archive",
       tagline: "A blue mountain painting of things I've built",
       description:
-        "Lake, forest and blue mountains. Click a peak to zoom in and read about the project.",
+        "A stream feeding a lake, forest and blue mountains. Click a peak to zoom in and read about the project.",
       teaser: "A planet with things I've built",
       facts: [
         { label: "Repos", value: "12 public" },

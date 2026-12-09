@@ -45,7 +45,7 @@ export type Resume = {
 
 const biltemaTech = [
   "React", "TypeScript", "Redux", "Next.js", "Optimizely", ".NET", "CSHTML", "SCSS",
-  "GA4", "GTM", "Cookiebot", "Adyen", "Klarna", "Qliro", "Resurs Bank",
+  "GA4", "GTM", "Adyen", "Klarna", "Qliro", "Resurs Bank",
 ];
 
 const sv: Resume = {
@@ -60,7 +60,7 @@ const sv: Resume = {
 
   profile: [
     "Senior Frontend Developer med nästan sex års erfarenhet från Biltema, där jag arbetat med storskalig e-handel, frontendarkitektur, analytics och kundnära system.",
-    "Van vid moderna verktyg som React, TypeScript och Next.js, men också vid Optimizely (fd. Episerver) och .NET-baserade miljöer. Stark bakgrund inom betalningsintegrationer, GTM/GA4 och skalbara e-handelslösningar.",
+    "Van vid moderna verktyg som React, TypeScript och Next.js, men också vid Optimizely (fd. Episerver) och .NET-baserade miljöer. Stark bakgrund inom skalbara e-handelslösningar, betalningsintegrationer, tracking och analytics.",
     "Drivs av att skapa intuitiva användarupplevelser, lösa komplexa gränssnittsproblem och bygga frontend som kombinerar användbarhet, affärsvärde och teknisk kvalitet.",
   ],
 
@@ -78,9 +78,10 @@ const sv: Resume = {
         "Integrerade betalleverantörer: Adyen, Klarna, Qliro och Resurs Bank.",
         "Byggde frontendapplikationer med React, TypeScript, Redux och Next.js.",
         "Arbetade parallellt i legacy .NET/CSHTML och nya headless-arkitekturer.",
-        "Implementerade tracking med GTM och GA4, inklusive e-handelsspårning och consent via Cookiebot.",
+        "Implementerade tracking med GTM och GA4, inklusive e-handelsspårning, och en egen consent-lösning för att följa lagkraven.",
+        "Har på senare tid arbetat med tillgänglighetskraven.",
         "Bidrog till SEO-förbättringar och frontendoptimeringar.",
-        "Designade och utvecklade Biltemas kundterminaler i butik (EloView) med touchanpassade gränssnitt.",
+        "Designade och utvecklade HittaLätt (FindEasy), touchterminalerna i butik, och Biltemas mobilapp.",
         "Samarbetade tätt med designers, backendutvecklare, verksamhet och produktägare i agila team.",
       ],
       tech: biltemaTech,
@@ -98,9 +99,9 @@ const sv: Resume = {
   skills: [
     { title: "Frontend", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
     { title: "CMS & plattformar", items: ["Optimizely/Episerver", ".NET", "CSHTML", "Headless"] },
-    { title: "Analytics & tracking", items: ["GA4", "GTM", "Cookiebot", "Enhanced ecommerce", "SEO", "Consent management"] },
+    { title: "Analytics & tracking", items: ["GA4", "GTM", "Enhanced ecommerce", "SEO", "Consent"] },
     { title: "Betallösningar", items: ["Adyen", "Klarna", "Qliro", "Resurs Bank"] },
-    { title: "Övrigt", items: ["Supabase", "Python (grund)", "Responsiv design", "UX/interaktionsdesign", "Agilt arbete"] },
+    { title: "Övrigt", items: ["Supabase", "Python (grund)", "Responsiv design", "UX/interaktionsdesign", "Tillgänglighet", "Agilt arbete"] },
   ],
 
   projects: [
@@ -146,7 +147,7 @@ const en: Resume = {
 
   profile: [
     "Senior Frontend Developer with almost six years of experience at Biltema, working with large-scale e-commerce, frontend architecture, analytics and customer-facing systems.",
-    "Comfortable with modern tools like React, TypeScript and Next.js, as well as Optimizely (formerly Episerver) and .NET-based environments. Strong background in payment integrations, GTM/GA4 and scalable e-commerce solutions.",
+    "Comfortable with modern tools like React, TypeScript and Next.js, as well as Optimizely (formerly Episerver) and .NET-based environments. Strong background in scalable e-commerce solutions, payment integrations, tracking and analytics.",
     "Driven by creating intuitive user experiences, solving complex interface problems and building frontends that combine usability, business value and technical quality.",
   ],
 
@@ -164,9 +165,10 @@ const en: Resume = {
         "Integrated payment providers: Adyen, Klarna, Qliro and Resurs Bank.",
         "Built frontend applications with React, TypeScript, Redux and Next.js.",
         "Worked in legacy .NET/CSHTML and new headless architectures in parallel.",
-        "Implemented tracking with GTM and GA4, including e-commerce tracking and consent via Cookiebot.",
+        "Implemented tracking with GTM and GA4, including e-commerce tracking, and a custom consent solution to meet legal requirements.",
+        "Recently working with accessibility requirements.",
         "Contributed to SEO improvements and frontend optimisations.",
-        "Designed and developed Biltema's in-store customer terminals (EloView) with touch-friendly interfaces.",
+        "Designed and developed HittaLätt (FindEasy), the in-store touch terminals, and Biltema's mobile app.",
         "Worked closely with designers, backend developers, the business and product owners in agile teams.",
       ],
       tech: biltemaTech,
@@ -184,9 +186,9 @@ const en: Resume = {
   skills: [
     { title: "Frontend", items: ["React", "TypeScript", "JavaScript", "Next.js", "Redux", "HTML5", "CSS3", "Sass/SCSS"] },
     { title: "CMS & platforms", items: ["Optimizely/Episerver", ".NET", "CSHTML", "Headless"] },
-    { title: "Analytics & tracking", items: ["GA4", "GTM", "Cookiebot", "Enhanced ecommerce", "SEO", "Consent management"] },
+    { title: "Analytics & tracking", items: ["GA4", "GTM", "Enhanced ecommerce", "SEO", "Consent"] },
     { title: "Payment solutions", items: ["Adyen", "Klarna", "Qliro", "Resurs Bank"] },
-    { title: "Other", items: ["Supabase", "Python (basic)", "Responsive design", "UX/interaction design", "Agile"] },
+    { title: "Other", items: ["Supabase", "Python (basic)", "Responsive design", "UX/interaction design", "Accessibility", "Agile"] },
   ],
 
   projects: [

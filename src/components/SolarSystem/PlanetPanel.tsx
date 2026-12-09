@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowLeft, FaArrowRight, FaExternalLinkAlt, FaGithub } from "react-icons/fa";
 import type { CelestialBody, Project } from "./bodies";
+import Resume from "../../pages/Resume";
 import { useLang, type Lang } from "../../i18n/language";
 
 const copy: Record<
@@ -82,17 +83,35 @@ const pineTree = (x: number, ground: number, height: number, width: number) => {
   ].join(" ");
 };
 
-const pineBand = (count: number, ground: number, minH: number, span: number, jitter = 47) =>
+const pineBand = (
+  count: number,
+  ground: number,
+  minH: number,
+  span: number,
+  jitter = 47,
+  skip?: (x: number) => boolean,
+) =>
   Array.from({ length: count }, (_, index) => {
     const x = ((index + 0.18) / count) * 1200 + ((index * 17) % 13) - 6;
+    if (skip?.(x)) return "";
     const height = minH + ((index * jitter) % span);
     const width = 16 + (index % 6) * 4;
     return pineTree(x, ground, height, width);
   }).join(" ");
 
-const FOREST_NEAR = pineBand(58, 200, 118, 62, 53);
-const FOREST_MID = pineBand(48, 180, 88, 48, 41);
+// Clearing so the å can pass between the trees
+const streamClearing = (x: number) => x > 545 && x < 710;
+
+const FOREST_NEAR = pineBand(58, 200, 118, 62, 53, streamClearing);
+const FOREST_MID = pineBand(48, 180, 88, 48, 41, streamClearing);
 const FOREST_FAR = pineBand(40, 160, 70, 38, 37);
+// Flanking trees in front of the stream — kept on land, clear of the water
+const FOREST_STREAM_COVER = [
+  pineTree(470, 200, 136, 28),
+  pineTree(515, 200, 118, 24),
+  pineTree(780, 200, 140, 28),
+  pineTree(825, 200, 122, 24),
+].join(" ");
 
 type AlpineProjectsProps = {
   projects: Project[];
@@ -223,6 +242,46 @@ const AlpineProjects = ({
           >
             <path fill="#243f32" d={FOREST_MID} />
           </svg>
+
+          {/* Å between the tree layers */}
+          <svg
+            className="alpine-range__stream-run"
+            viewBox="0 0 1440 280"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <defs>
+              <linearGradient id="stream-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#b7d4da" />
+                <stop offset="55%" stopColor="#6a949e" />
+                <stop offset="100%" stopColor="#3a5c64" />
+              </linearGradient>
+            </defs>
+            <path
+              className="alpine-range__water alpine-range__water--run"
+              fill="none"
+              stroke="url(#stream-fill)"
+              strokeWidth="15"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M700 40
+                C740 70 660 95 710 125
+                C760 155 690 180 725 210
+                C755 235 705 255 720 280"
+            />
+            <path
+              className="alpine-range__glint alpine-range__glint--run"
+              fill="none"
+              stroke="rgba(255,255,255,0.4)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              d="M700 42
+                C738 72 662 97 710 127
+                C758 157 692 182 725 212
+                C752 236 708 256 720 278"
+            />
+          </svg>
+
           <svg
             className="alpine-range__woods"
             viewBox="0 0 1200 200"
@@ -231,47 +290,73 @@ const AlpineProjects = ({
           >
             <path fill="#101f17" d={FOREST_NEAR} />
           </svg>
+          <svg
+            className="alpine-range__woods alpine-range__woods--cover"
+            viewBox="0 0 1200 200"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <path fill="#0c1812" d={FOREST_STREAM_COVER} />
+          </svg>
 
           <svg
             className="alpine-range__shore"
-            viewBox="0 0 1440 40"
+            viewBox="0 0 1440 56"
             preserveAspectRatio="none"
             aria-hidden
           >
             <path
               fill="#6f7468"
-              d="M0 40 V18 C80 10 160 24 240 14 360 2 480 22 600 10 740 -2 880 18 1020 8 1160 -2 1300 16 1440 10 V40 Z"
+              d="M0 56 V18 C80 8 160 28 260 14 360 2 460 24 580 10 700 0 820 22 960 8 1100 -2 1240 18 1440 10 V56 Z"
             />
             <path
               fill="#9a9f92"
-              opacity="0.55"
-              d="M0 40 V26 C120 20 260 32 400 22 560 12 720 30 900 20 1100 10 1280 26 1440 18 V40 Z"
+              opacity="0.5"
+              d="M0 56 V28 C100 20 220 34 360 24 520 12 680 30 860 18 1060 8 1260 24 1440 16 V56 Z"
             />
           </svg>
         </div>
 
         <div className="alpine-range__lake" aria-hidden>
-          <div className="alpine-range__reflection">
-            <svg
-              className="alpine-range__reflection-woods"
-              viewBox="0 0 1200 200"
-              preserveAspectRatio="none"
-            >
-              <path fill="#1a2e24" d={FOREST_NEAR} />
-            </svg>
-            <svg
-              className="alpine-range__reflection-peaks"
-              viewBox="0 0 1440 220"
-              preserveAspectRatio="none"
-            >
-              <path
-                fill="#7f929a"
-                d="M0 0 V90 L160 48 280 78 420 20 560 70 700 8 860 62 1000 18 1160 68 1300 30 1440 58 V0 Z"
-              />
-            </svg>
-          </div>
-          <span className="alpine-range__water" />
-          <span className="alpine-range__glint" />
+          {/* Mask strip: hides any tree feet that would sit in the water */}
+          <div className="alpine-range__bank-mask" />
+          <svg
+            className="alpine-range__stream"
+            viewBox="0 0 1440 200"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="pond-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#9ebec4" />
+                <stop offset="35%" stopColor="#5f8f98" />
+                <stop offset="100%" stopColor="#2a474e" />
+              </linearGradient>
+              <radialGradient id="pond-sheen" cx="42%" cy="28%" r="55%">
+                <stop offset="0%" stopColor="#fff" stopOpacity="0.35" />
+                <stop offset="55%" stopColor="#fff" stopOpacity="0.06" />
+                <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <path
+              className="alpine-range__water alpine-range__water--pond"
+              fill="url(#pond-fill)"
+              d="M-40 42
+                C140 18 300 48 470 28
+                S780 8 980 34
+                S1240 68 1480 30
+                L1480 210 L-40 210 Z"
+            />
+            <path
+              fill="url(#pond-sheen)"
+              d="M40 48
+                C210 28 390 54 560 36
+                S880 16 1060 42
+                S1300 72 1440 48
+                C1300 82 1120 96 920 80
+                S500 62 260 88
+                S40 68 40 48 Z"
+            />
+          </svg>
         </div>
       </div>
 
@@ -302,11 +387,41 @@ const AlpineProjects = ({
 const PlanetPanel = ({ body, closing, onClose }: PlanetPanelProps) => {
   const t = copy[useLang().lang];
   const closeButton = useRef<HTMLButtonElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const isAlpineProjects = body.climate === "alpine" && (body.projects?.length ?? 0) > 0;
+  const isCv = body.id === "cv";
+  const relatedLinks = isCv ? body.links.filter((link) => link.href !== "/cv") : [];
 
   useEffect(() => {
     closeButton.current?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) return;
+      const delta =
+        event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? event.deltaY * 16
+          : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+            ? event.deltaY * el.clientHeight
+            : event.deltaY;
+      if (delta === 0) return;
+
+      const max = el.scrollHeight - el.clientHeight;
+      if (max <= 0) return;
+      const next = Math.min(max, Math.max(0, el.scrollTop + delta));
+      if (next === el.scrollTop) return;
+
+      el.scrollTop = next;
+      event.preventDefault();
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [isCv]);
 
   const Icon = body.icon;
   const style = {
@@ -320,7 +435,7 @@ const PlanetPanel = ({ body, closing, onClose }: PlanetPanelProps) => {
     <div
       className={`planet-panel planet-panel--${body.climate} ${
         isAlpineProjects ? "planet-panel--range" : ""
-      } ${closing ? "is-closing" : ""}`}
+      } ${isCv ? "planet-panel--document" : ""} ${closing ? "is-closing" : ""}`}
       style={style}
       data-lenis-prevent
       role="dialog"
@@ -348,6 +463,30 @@ const PlanetPanel = ({ body, closing, onClose }: PlanetPanelProps) => {
           description={body.description}
           closing={closing}
         />
+      ) : isCv ? (
+        <div ref={scrollRef} className="planet-panel__document" data-lenis-prevent>
+          <div className="planet-panel__sheet">
+          <Resume
+            titleId="planet-panel-title"
+            toolbarExtra={relatedLinks.map((link) =>
+              link.internal ? (
+                <Link key={link.href} to={link.href}>
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel="noopener noreferrer"
+                >
+                  {link.label}
+                </a>
+              )
+            )}
+          />
+          </div>
+        </div>
       ) : (
         <div className="planet-panel__content">
           <div className="planet-panel__orb">

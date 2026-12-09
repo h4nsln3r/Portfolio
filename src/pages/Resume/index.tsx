@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import { resumes } from "../../data/resume";
-import { useLang, type Lang } from "../../i18n/language";
+import { LANGUAGES, useLang, type Lang } from "../../i18n/language";
 import "../../styles/document.scss";
 import "./resume.scss";
 
@@ -7,6 +8,7 @@ const copy: Record<
   Lang,
   {
     print: string;
+    language: string;
     profile: string;
     experience: string;
     education: string;
@@ -19,6 +21,7 @@ const copy: Record<
 > = {
   sv: {
     print: "Skriv ut / spara som PDF",
+    language: "Språk",
     profile: "Profil",
     experience: "Arbetslivserfarenhet",
     education: "Utbildning",
@@ -30,6 +33,7 @@ const copy: Record<
   },
   en: {
     print: "Print / save as PDF",
+    language: "Language",
     profile: "Profile",
     experience: "Work experience",
     education: "Education",
@@ -41,8 +45,13 @@ const copy: Record<
   },
 };
 
-const Resume = () => {
-  const { lang } = useLang();
+type ResumeProps = {
+  titleId?: string;
+  toolbarExtra?: ReactNode;
+};
+
+const Resume = ({ titleId, toolbarExtra }: ResumeProps) => {
+  const { lang, setLang } = useLang();
   const t = copy[lang];
   const resume = resumes[lang];
 
@@ -50,14 +59,31 @@ const Resume = () => {
     <div className="doc-page">
       <div className="doc-toolbar">
         <p>CV – {resume.name}</p>
-        <button type="button" onClick={() => window.print()}>
-          {t.print}
-        </button>
+        <div className="doc-toolbar__actions">
+          <div className="doc-toolbar__lang" role="group" aria-label={t.language}>
+            {LANGUAGES.map((option) => (
+              <button
+                key={option.code}
+                type="button"
+                lang={option.code}
+                aria-pressed={lang === option.code}
+                className={lang === option.code ? "is-active" : undefined}
+                onClick={() => setLang(option.code)}
+              >
+                {option.code.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          {toolbarExtra}
+          <button type="button" onClick={() => window.print()}>
+            {t.print}
+          </button>
+        </div>
       </div>
 
       <article className="doc resume">
         <header className="resume__head">
-          <h1 className="resume__name">{resume.name}</h1>
+          <h1 id={titleId} className="resume__name">{resume.name}</h1>
           <p className="resume__title">{resume.title}</p>
           <ul className="resume__contacts">
             {resume.contacts.map((contact) => (
