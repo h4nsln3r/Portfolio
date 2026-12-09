@@ -50,16 +50,16 @@ const Scene = ({
 
   return (
     <>
-      <color attach="background" args={["#01050d"]} />
-      <ambientLight intensity={0.1} />
-      <pointLight position={[0, 0, 0]} intensity={2.5} decay={0} color="#ffd9a8" />
+      <color attach="background" args={["#000208"]} />
+      <ambientLight intensity={0.07} />
+      <pointLight position={[0, 0, 0]} intensity={2.2} decay={0} color="#ffd9a8" />
 
       <group ref={sky}>
         <Nebula />
-        <Stars radius={90} depth={70} count={6200} factor={4} saturation={0.05} fade speed={0.5} />
+        <Stars radius={90} depth={70} count={5200} factor={3.2} saturation={0.04} fade speed={0.4} />
       </group>
-      <Sparkles count={90} scale={[26, 6, 26]} size={2} speed={0.2} opacity={0.35} color="#5eb4ff" />
-      <Sparkles count={40} scale={[8, 4, 8]} size={2.6} speed={0.3} opacity={0.45} color="#ffc078" />
+      <Sparkles count={70} scale={[26, 6, 26]} size={1.7} speed={0.18} opacity={0.22} color="#4a9fd4" />
+      <Sparkles count={28} scale={[8, 4, 8]} size={2.2} speed={0.25} opacity={0.28} color="#e0a060" />
       <ShootingStars />
 
       <Sun system={system} hovered={hovered} onHover={onHover} />
@@ -78,16 +78,18 @@ const Scene = ({
 
       <CameraRig
         phase={phase}
+        hovered={hovered}
         selected={selected}
         selectedRadius={selectedRadius}
         system={system}
+        onSelect={onSelect}
         onDiveComplete={onDiveComplete}
         onReturnComplete={onReturnComplete}
       />
 
       <EffectComposer>
-        <Bloom mipmapBlur luminanceThreshold={0.85} intensity={1.15} radius={0.75} />
-        <Vignette offset={0.25} darkness={0.75} />
+        <Bloom mipmapBlur luminanceThreshold={0.88} intensity={1.05} radius={0.7} />
+        <Vignette offset={0.2} darkness={0.88} />
       </EffectComposer>
     </>
   );

@@ -390,7 +390,6 @@ const PlanetPanel = ({ body, closing, onClose }: PlanetPanelProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isAlpineProjects = body.climate === "alpine" && (body.projects?.length ?? 0) > 0;
   const isCv = body.id === "cv";
-  const relatedLinks = isCv ? body.links.filter((link) => link.href !== "/cv") : [];
 
   useEffect(() => {
     closeButton.current?.focus({ preventScroll: true });
@@ -466,25 +465,7 @@ const PlanetPanel = ({ body, closing, onClose }: PlanetPanelProps) => {
       ) : isCv ? (
         <div ref={scrollRef} className="planet-panel__document" data-lenis-prevent>
           <div className="planet-panel__sheet">
-          <Resume
-            titleId="planet-panel-title"
-            toolbarExtra={relatedLinks.map((link) =>
-              link.internal ? (
-                <Link key={link.href} to={link.href}>
-                  {link.label}
-                </Link>
-              ) : (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target={link.href.startsWith("mailto:") ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                >
-                  {link.label}
-                </a>
-              )
-            )}
-          />
+          <Resume titleId="planet-panel-title" />
           </div>
         </div>
       ) : (

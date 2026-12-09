@@ -1,7 +1,26 @@
 .resume {
   &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
     padding-bottom: 1.25rem;
     border-bottom: 2px solid #1d1b26;
+  }
+
+  &__identity {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__portrait {
+    width: 128px;
+    height: 128px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 1px #dcd9e3, 0 6px 18px rgba(29, 27, 38, 0.18);
   }
 
   &__name {

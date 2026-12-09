@@ -3,6 +3,7 @@ import { Navigate, useParams } from "react-router-dom";
 import { companyLetters, generalLetters } from "../../data/letters";
 import { resumes } from "../../data/resume";
 import { useLang, type Lang } from "../../i18n/language";
+import DocNav from "../../components/DocNav";
 import portrait from "../../assets/portrait.jpg";
 import "../../styles/document.scss";
 import "./letter.scss";
@@ -10,7 +11,6 @@ import "./letter.scss";
 const copy: Record<
   Lang,
   {
-    title: string;
     copied: string;
     copy: string;
     print: string;
@@ -21,7 +21,6 @@ const copy: Record<
   }
 > = {
   sv: {
-    title: "Personligt brev",
     copied: "Länk kopierad!",
     copy: "Kopiera länk",
     print: "Skriv ut / spara som PDF",
@@ -31,7 +30,6 @@ const copy: Record<
     dateLocale: "sv-SE",
   },
   en: {
-    title: "Cover letter",
     copied: "Link copied!",
     copy: "Copy link",
     print: "Print / save as PDF",
@@ -77,51 +75,44 @@ const Letter = () => {
 
   return (
     <div className="doc-page">
-      <div className="doc-toolbar">
-        <p>
-          {t.title}
-          {company ? ` – ${company.company}` : ""}
-        </p>
-        <div className="letter__actions">
-          <button type="button" onClick={copyLink}>
-            {copied ? t.copied : t.copy}
-          </button>
-          <button type="button" onClick={() => window.print()}>
-            {t.print}
-          </button>
-        </div>
-      </div>
+      <DocNav current="letter">
+        <button type="button" onClick={copyLink}>
+          {copied ? t.copied : t.copy}
+        </button>
+        <button type="button" onClick={() => window.print()}>
+          {t.print}
+        </button>
+      </DocNav>
 
       <article className="doc letter">
         <header className="letter__head">
+          <div className="letter__sender-info">
+            <p className="letter__sender">{resume.name}</p>
+            <p className="letter__role">{resume.title}</p>
+            <ul className="letter__contacts">
+              {resume.contacts.map((contact) => (
+                <li key={contact.label}>
+                  <span className="doc-muted">{contact.label}: </span>
+                  {contact.href ? <a href={contact.href}>{contact.value}</a> : contact.value}
+                </li>
+              ))}
+            </ul>
+            <div className="letter__meta">
+              <p>{date}</p>
+              {company && (
+                <p>
+                  {t.to}: <strong>{company.company}</strong>
+                </p>
+              )}
+            </div>
+          </div>
           <img
             src={portrait}
             alt={resume.name}
             className="letter__portrait"
-            width={96}
-            height={96}
+            width={180}
+            height={180}
           />
-          <div className="letter__sender-info">
-            <p className="letter__sender">{resume.name}</p>
-            <p className="doc-muted">{resume.title}</p>
-            {resume.contacts
-              .filter((contact) => contact.href)
-              .map((contact) => (
-                <p key={contact.label} className="doc-muted">
-                  <a href={contact.href}>{contact.value}</a>
-                </p>
-              ))}
-          </div>
-          <div className="letter__meta">
-            <p>
-              {resume.location}, {date}
-            </p>
-            {company && (
-              <p>
-                {t.to}: <strong>{company.company}</strong>
-              </p>
-            )}
-          </div>
         </header>
 
         {company?.role && (

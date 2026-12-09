@@ -8,6 +8,7 @@ import {
   DoubleSide,
   type Group,
   type Mesh,
+  type MeshBasicMaterial,
 } from "three";
 import type { Line2 } from "three-stdlib";
 import type { Planet as PlanetData } from "./bodies";
@@ -28,6 +29,7 @@ type PlanetProps = BodyHandlers & {
 };
 
 const ORBIT_SEGMENTS = 192;
+const ORBIT_TICKS = 36;
 
 const Planet = ({
   planet,
@@ -41,11 +43,16 @@ const Planet = ({
   const anchor = useRef<Group>(null);
   const body = useRef<Mesh>(null);
   const moon = useRef<Group>(null);
-  const orbitLine = useRef<Line2>(null);
+  const orbitHalo = useRef<Line2>(null);
+  const orbitGlow = useRef<Line2>(null);
+  const orbitCore = useRef<Line2>(null);
+  const orbitTicks = useRef<Line2>(null);
+  const beacon = useRef<Mesh>(null);
   const hoverAmount = useRef(0);
   const orbitReveal = useRef(0);
-  const orbitPeak = useRef(0.85);
-  const orbitWidth = useRef(1.6);
+  const orbitPeak = useRef(0.22);
+  const orbitWidth = useRef(1.35);
+  const beaconAngle = useRef(planet.phase);
 
   const isHovered = hovered === planet.id;
   const isSelected = selected === planet.id;
@@ -104,6 +111,22 @@ const Planet = ({
     [planet.orbitRadius]
   );
 
+  // Short radial ticks along the orbit — ranging marks / HUD vibe.
+  const tickPoints = useMemo(() => {
+    const pts: [number, number, number][] = [];
+    const r = planet.orbitRadius;
+    for (let i = 0; i < ORBIT_TICKS; i++) {
+      const angle = (i / ORBIT_TICKS) * Math.PI * 2;
+      const major = i % 3 === 0;
+      const inner = r - (major ? 0.14 : 0.07);
+      const outer = r + (major ? 0.14 : 0.07);
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      pts.push([c * inner, 0, s * inner], [c * outer, 0, s * outer]);
+    }
+    return pts;
+  }, [planet.orbitRadius]);
+
   useEffect(() => {
     const node = anchor.current;
     if (!node) return;
@@ -131,21 +154,69 @@ const Planet = ({
     anchor.current.scale.setScalar(scale);
 
     if (showOrbit) {
-      orbitPeak.current = sunHovered ? 0.5 : 0.85;
-      orbitWidth.current = sunHovered ? 1.6 : 2.5;
+      orbitPeak.current = sunHovered ? 0.06 : 0.24;
+      orbitWidth.current = sunHovered ? 1.05 : 1.65;
     }
     const orbitTarget = showOrbit ? 1 : 0;
     const orbitRate = showOrbit ? 4.2 : 5.5;
     orbitReveal.current +=
       (orbitTarget - orbitReveal.current) * (1 - Math.exp(-delta * orbitRate));
 
-    if (orbitLine.current) {
-      const mat = orbitLine.current.material;
+    const reveal = orbitReveal.current;
+    const visible = reveal > 0.01;
+    const detail = !sunHovered && (isHovered || isSelected);
+
+    if (orbitHalo.current) {
+      const mat = orbitHalo.current.material;
       mat.transparent = true;
-      mat.opacity = orbitReveal.current * orbitPeak.current;
-      mat.linewidth = 1 + (orbitWidth.current - 1) * orbitReveal.current;
+      mat.opacity = reveal * orbitPeak.current * 0.28;
+      mat.linewidth = 6.5 + orbitWidth.current * 1.4 * reveal;
       mat.needsUpdate = true;
-      orbitLine.current.visible = orbitReveal.current > 0.01;
+      orbitHalo.current.visible = visible;
+    }
+
+    if (orbitGlow.current) {
+      const mat = orbitGlow.current.material;
+      mat.transparent = true;
+      mat.opacity = reveal * orbitPeak.current * 0.5;
+      mat.linewidth = 2.8 + orbitWidth.current * reveal;
+      mat.needsUpdate = true;
+      orbitGlow.current.visible = visible;
+    }
+
+    if (orbitCore.current) {
+      const mat = orbitCore.current.material;
+      mat.transparent = true;
+      mat.opacity = reveal * orbitPeak.current * (detail ? 0.95 : 0.7);
+      mat.linewidth = 0.65 + orbitWidth.current * 0.5 * reveal;
+      mat.dashOffset -= delta * (sunHovered ? 0.18 : 0.55);
+      mat.needsUpdate = true;
+      orbitCore.current.visible = visible;
+    }
+
+    if (orbitTicks.current) {
+      const mat = orbitTicks.current.material;
+      const tickReveal = detail ? reveal : reveal * 0.35;
+      mat.transparent = true;
+      mat.opacity = tickReveal * orbitPeak.current * 0.7;
+      mat.linewidth = 1.1;
+      mat.needsUpdate = true;
+      orbitTicks.current.visible = tickReveal > 0.02;
+    }
+
+    if (beacon.current) {
+      const pulse = 0.7 + Math.sin(state.clock.elapsedTime * 5.5) * 0.3;
+      beaconAngle.current += delta * (detail ? 1.15 : 0.55);
+      const ba = beaconAngle.current;
+      beacon.current.position.set(
+        Math.cos(ba) * planet.orbitRadius,
+        0,
+        Math.sin(ba) * planet.orbitRadius
+      );
+      beacon.current.scale.setScalar(reveal * pulse * (detail ? 1 : 0.65));
+      const mat = beacon.current.material as MeshBasicMaterial;
+      mat.opacity = reveal * 0.85 * pulse;
+      beacon.current.visible = visible;
     }
 
     uniforms.uTime.value = state.clock.elapsedTime;
@@ -181,16 +252,68 @@ const Planet = ({
   return (
     <group rotation={[planet.tilt, 0, planet.tilt * 0.5]}>
       <Line
-        ref={orbitLine}
+        ref={orbitHalo}
         points={orbitPoints}
         color={planet.glow}
-        lineWidth={1.6}
+        lineWidth={7}
         transparent
         opacity={0}
         depthWrite={false}
         toneMapped={false}
         frustumCulled={false}
+        blending={AdditiveBlending}
       />
+      <Line
+        ref={orbitGlow}
+        points={orbitPoints}
+        color={planet.glow}
+        lineWidth={3.2}
+        transparent
+        opacity={0}
+        depthWrite={false}
+        toneMapped={false}
+        frustumCulled={false}
+        blending={AdditiveBlending}
+      />
+      <Line
+        ref={orbitCore}
+        points={orbitPoints}
+        color="#eafcff"
+        lineWidth={1}
+        transparent
+        opacity={0}
+        depthWrite={false}
+        toneMapped={false}
+        frustumCulled={false}
+        blending={AdditiveBlending}
+        dashed
+        dashSize={0.42}
+        gapSize={0.28}
+      />
+      <Line
+        ref={orbitTicks}
+        points={tickPoints}
+        color={planet.glow}
+        lineWidth={1.1}
+        transparent
+        opacity={0}
+        depthWrite={false}
+        toneMapped={false}
+        frustumCulled={false}
+        blending={AdditiveBlending}
+        segments
+      />
+      <mesh ref={beacon} raycast={() => null} visible={false}>
+        <sphereGeometry args={[0.07, 12, 12]} />
+        <meshBasicMaterial
+          color="#f4ffff"
+          transparent
+          opacity={0}
+          depthWrite={false}
+          toneMapped={false}
+          blending={AdditiveBlending}
+        />
+      </mesh>
 
       <group ref={anchor}>
         <mesh ref={body}>

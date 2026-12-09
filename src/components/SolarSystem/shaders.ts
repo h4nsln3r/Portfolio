@@ -325,15 +325,15 @@ void main() {
   float n = fbm(p + vec3(0.0, uTime * 0.004, 0.0));
   float n2 = fbm(p * 2.0 + n * 1.5 + 4.0);
 
-  vec3 deep = vec3(0.002, 0.006, 0.018);
-  vec3 navy = vec3(0.01, 0.04, 0.1);
-  vec3 blue = vec3(0.02, 0.1, 0.22);
-  vec3 teal = vec3(0.02, 0.14, 0.2);
+  vec3 deep = vec3(0.001, 0.002, 0.008);
+  vec3 navy = vec3(0.004, 0.016, 0.045);
+  vec3 blue = vec3(0.01, 0.045, 0.11);
+  vec3 teal = vec3(0.01, 0.06, 0.1);
 
   vec3 color = deep;
-  color = mix(color, navy, smoothstep(0.0, 0.75, n) * 0.75);
-  color = mix(color, blue, smoothstep(0.2, 0.9, n2) * 0.4);
-  color = mix(color, teal, smoothstep(0.45, 1.0, n * n2 * 1.4) * 0.22);
+  color = mix(color, navy, smoothstep(0.0, 0.75, n) * 0.55);
+  color = mix(color, blue, smoothstep(0.25, 0.95, n2) * 0.28);
+  color = mix(color, teal, smoothstep(0.5, 1.0, n * n2 * 1.4) * 0.12);
 
   gl_FragColor = vec4(color, 1.0);
 }

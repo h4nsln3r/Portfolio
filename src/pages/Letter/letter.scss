@@ -6,26 +6,19 @@
     margin: 0;
   }
 
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
   &__head {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 1.5rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid #dcd9e3;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    padding-bottom: 1.25rem;
+    border-bottom: 2px solid #1d1b26;
   }
 
   &__portrait {
-    width: 96px;
-    height: 96px;
+    width: 180px;
+    height: 180px;
+    flex: 0 0 auto;
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid #fff;
@@ -34,16 +27,39 @@
 
   &__sender-info {
     flex: 1;
-    min-width: 12rem;
+    min-width: 0;
+  }
+
+  &__head &__sender {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+
+  &__signature &__sender {
+    font-weight: 700;
+  }
+
+  &__sender-info &__role {
+    margin: 0.2rem 0 0.9rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  &__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.88rem;
   }
 
   &__meta {
-    text-align: right;
-    align-self: flex-start;
-  }
-
-  &__sender {
-    font-weight: 700;
+    margin-top: 0.75rem;
   }
 
   &__subject {

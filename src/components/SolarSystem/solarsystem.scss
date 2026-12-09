@@ -20,7 +20,7 @@ html.is-space-locked {
     position: fixed !important;
     inset: 0;
     z-index: 0;
-    background: #01050d;
+    background: #000208;
     touch-action: pan-y;
   }
 
@@ -42,7 +42,7 @@ html.is-space-locked {
     height: 3rem;
     margin: 0;
     opacity: 0;
-    animation: solar-rise 1s 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    animation: solar-rise 0.7s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   }
 
   &__orbit {
@@ -105,15 +105,15 @@ html.is-space-locked {
 
   &__person {
     text-transform: uppercase;
-    animation-delay: 1.4s;
+    animation-delay: 0.1s;
   }
 
   &__role {
-    animation-delay: 1.52s;
+    animation-delay: 0.18s;
   }
 
   &__place {
-    animation-delay: 1.64s;
+    animation-delay: 0.26s;
   }
 
   &__canvas canvas {

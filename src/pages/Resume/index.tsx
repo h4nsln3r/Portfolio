@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
 import { resumes } from "../../data/resume";
-import { LANGUAGES, useLang, type Lang } from "../../i18n/language";
+import { useLang, type Lang } from "../../i18n/language";
+import DocNav from "../../components/DocNav";
+import portrait from "../../assets/portrait.jpg";
 import "../../styles/document.scss";
 import "./resume.scss";
 
@@ -8,7 +9,6 @@ const copy: Record<
   Lang,
   {
     print: string;
-    language: string;
     profile: string;
     experience: string;
     education: string;
@@ -21,7 +21,6 @@ const copy: Record<
 > = {
   sv: {
     print: "Skriv ut / spara som PDF",
-    language: "Språk",
     profile: "Profil",
     experience: "Arbetslivserfarenhet",
     education: "Utbildning",
@@ -33,7 +32,6 @@ const copy: Record<
   },
   en: {
     print: "Print / save as PDF",
-    language: "Language",
     profile: "Profile",
     experience: "Work experience",
     education: "Education",
@@ -47,52 +45,42 @@ const copy: Record<
 
 type ResumeProps = {
   titleId?: string;
-  toolbarExtra?: ReactNode;
 };
 
-const Resume = ({ titleId, toolbarExtra }: ResumeProps) => {
-  const { lang, setLang } = useLang();
+const Resume = ({ titleId }: ResumeProps) => {
+  const { lang } = useLang();
   const t = copy[lang];
   const resume = resumes[lang];
 
   return (
     <div className="doc-page">
-      <div className="doc-toolbar">
-        <p>CV – {resume.name}</p>
-        <div className="doc-toolbar__actions">
-          <div className="doc-toolbar__lang" role="group" aria-label={t.language}>
-            {LANGUAGES.map((option) => (
-              <button
-                key={option.code}
-                type="button"
-                lang={option.code}
-                aria-pressed={lang === option.code}
-                className={lang === option.code ? "is-active" : undefined}
-                onClick={() => setLang(option.code)}
-              >
-                {option.code.toUpperCase()}
-              </button>
-            ))}
-          </div>
-          {toolbarExtra}
-          <button type="button" onClick={() => window.print()}>
-            {t.print}
-          </button>
-        </div>
-      </div>
+      <DocNav current="cv">
+        <button type="button" onClick={() => window.print()}>
+          {t.print}
+        </button>
+      </DocNav>
 
       <article className="doc resume">
         <header className="resume__head">
-          <h1 id={titleId} className="resume__name">{resume.name}</h1>
-          <p className="resume__title">{resume.title}</p>
-          <ul className="resume__contacts">
-            {resume.contacts.map((contact) => (
-              <li key={contact.label}>
-                <span className="doc-muted">{contact.label}: </span>
-                {contact.href ? <a href={contact.href}>{contact.value}</a> : contact.value}
-              </li>
-            ))}
-          </ul>
+          <div className="resume__identity">
+            <h1 id={titleId} className="resume__name">{resume.name}</h1>
+            <p className="resume__title">{resume.title}</p>
+            <ul className="resume__contacts">
+              {resume.contacts.map((contact) => (
+                <li key={contact.label}>
+                  <span className="doc-muted">{contact.label}: </span>
+                  {contact.href ? <a href={contact.href}>{contact.value}</a> : contact.value}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <img
+            src={portrait}
+            alt={resume.name}
+            className="resume__portrait"
+            width={128}
+            height={128}
+          />
         </header>
 
         <section className="doc-section">

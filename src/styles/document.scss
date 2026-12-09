@@ -80,6 +80,37 @@ $ink-rule: #dcd9e3;
       }
     }
   }
+
+  &__switch {
+    display: inline-flex;
+    padding: 0.2rem;
+    border: 1px solid $border-color;
+    border-radius: 999px;
+
+    a {
+      border: 0;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      color: $muted-color;
+      font-size: 0.85rem;
+
+      &:hover,
+      &:focus-visible {
+        border-color: transparent;
+        color: $text-color;
+      }
+
+      &[aria-current="page"] {
+        background: $primary-color;
+        color: $secondary-color;
+
+        &:hover,
+        &:focus-visible {
+          color: $secondary-color;
+        }
+      }
+    }
+  }
 }
 
 .doc {

@@ -54,6 +54,7 @@ const SolarSystem = () => {
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [inFlight, setInFlight] = useState(false);
+  const [awayFromHome, setAwayFromHome] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const hoverClear = useRef<number | null>(null);
@@ -138,7 +139,10 @@ const SolarSystem = () => {
   useEffect(() => {
     const update = () => {
       system.scroll.current = window.scrollY / window.innerHeight;
-      setInFlight(system.scroll.current > 0.25);
+      // Lock planet interaction once the voyage pulls away a bit.
+      setInFlight(system.scroll.current > 0.9);
+      // Name stays through the wide framing; fades only deep into the voyage.
+      setAwayFromHome(system.scroll.current > 4.4);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -212,7 +216,7 @@ const SolarSystem = () => {
 
   const stateClasses = [
     isFocused && "is-focused",
-    inFlight && "is-in-flight",
+    awayFromHome && "is-in-flight",
     hovered && isInteractive && "is-hovering",
     dragging && "is-dragging",
     isAbyss && phase !== "orbit" && "is-abyss",
@@ -230,7 +234,7 @@ const SolarSystem = () => {
     >
       <Canvas
         className="solar__canvas"
-        camera={{ position: [0, 45, 95], fov: 45, near: 0.15, far: 4000 }}
+        camera={{ position: [0, 38, 78], fov: 45, near: 0.15, far: 4000 }}
         dpr={[1, 2]}
         frameloop={phase === "inside" ? "never" : "always"}
         gl={{ antialias: false, powerPreference: "high-performance" }}
