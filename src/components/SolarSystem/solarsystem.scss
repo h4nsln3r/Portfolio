@@ -1624,6 +1624,22 @@ html.is-space-locked {
   }
 }
 
+@media (max-width: 900px) {
+  .solar {
+    &__mark,
+    &__person,
+    &__role,
+    &__place {
+      animation-name: solar-rise-flat;
+    }
+  }
+}
+
+@keyframes solar-rise-flat {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 720px) {
   .solar {
     &__scroll {

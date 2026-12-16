@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import {
   AdditiveBlending,
@@ -54,6 +54,7 @@ const Planet = ({
   const orbitWidth = useRef(1.35);
   const beaconAngle = useRef(planet.phase);
 
+  const compact = useThree((state) => state.size.width < 900);
   const isHovered = hovered === planet.id;
   const isSelected = selected === planet.id;
   const sunHovered = hovered === "sun";
@@ -171,7 +172,6 @@ const Planet = ({
       mat.transparent = true;
       mat.opacity = reveal * orbitPeak.current * 0.28;
       mat.linewidth = 6.5 + orbitWidth.current * 1.4 * reveal;
-      mat.needsUpdate = true;
       orbitHalo.current.visible = visible;
     }
 
@@ -180,7 +180,6 @@ const Planet = ({
       mat.transparent = true;
       mat.opacity = reveal * orbitPeak.current * 0.5;
       mat.linewidth = 2.8 + orbitWidth.current * reveal;
-      mat.needsUpdate = true;
       orbitGlow.current.visible = visible;
     }
 
@@ -190,7 +189,6 @@ const Planet = ({
       mat.opacity = reveal * orbitPeak.current * (detail ? 0.95 : 0.7);
       mat.linewidth = 0.65 + orbitWidth.current * 0.5 * reveal;
       mat.dashOffset -= delta * (sunHovered ? 0.18 : 0.55);
-      mat.needsUpdate = true;
       orbitCore.current.visible = visible;
     }
 
@@ -200,7 +198,6 @@ const Planet = ({
       mat.transparent = true;
       mat.opacity = tickReveal * orbitPeak.current * 0.7;
       mat.linewidth = 1.1;
-      mat.needsUpdate = true;
       orbitTicks.current.visible = tickReveal > 0.02;
     }
 
@@ -219,7 +216,7 @@ const Planet = ({
       beacon.current.visible = visible;
     }
 
-    uniforms.uTime.value = state.clock.elapsedTime;
+    uniforms.uTime.value = state.clock.elapsedTime * (compact ? 0.45 : 1);
     uniforms.uHover.value = hoverAmount.current;
     const baseGlow = planet.surface === "ocean" ? 1.1 : 0.55;
     atmosphereUniforms.uIntensity.value = baseGlow + hoverAmount.current * 0.9;
@@ -317,7 +314,7 @@ const Planet = ({
 
       <group ref={anchor}>
         <mesh ref={body}>
-          <sphereGeometry args={[planet.size, 96, 96]} />
+          <sphereGeometry args={[planet.size, compact ? 48 : 96, compact ? 48 : 96]} />
           <shaderMaterial
             vertexShader={sphereVertex}
             fragmentShader={fragmentShader}
@@ -327,7 +324,7 @@ const Planet = ({
         </mesh>
 
         <mesh scale={1.28}>
-          <sphereGeometry args={[planet.size, 64, 64]} />
+          <sphereGeometry args={[planet.size, compact ? 32 : 64, compact ? 32 : 64]} />
           <shaderMaterial
             vertexShader={sphereVertex}
             fragmentShader={atmosphereFragment}

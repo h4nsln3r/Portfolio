@@ -57,6 +57,12 @@ const SolarSystem = () => {
   const [awayFromHome, setAwayFromHome] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  const [compact, setCompact] = useState(
+    () => window.matchMedia("(max-width: 900px)").matches
+  );
+  const coarsePointer = useRef(
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches
+  );
   const hoverClear = useRef<number | null>(null);
   const queuedLanding = useRef<string | null>(null);
   const phaseRef = useRef(phase);
@@ -122,6 +128,7 @@ const SolarSystem = () => {
 
   const handleHover = useCallback(
     (id: string | null) => {
+      if (coarsePointer.current) return;
       if (inFlight) {
         setHovered(null);
         return;
@@ -135,6 +142,14 @@ const SolarSystem = () => {
     },
     [inFlight]
   );
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 900px)");
+    const updateViewport = () => setCompact(media.matches);
+    updateViewport();
+    media.addEventListener("change", updateViewport);
+    return () => media.removeEventListener("change", updateViewport);
+  }, []);
 
   useEffect(() => {
     const update = () => {
@@ -251,7 +266,7 @@ const SolarSystem = () => {
       <Canvas
         className="solar__canvas"
         camera={{ position: [0, 38, 78], fov: 45, near: 0.15, far: 4000 }}
-        dpr={[1, 2]}
+        dpr={compact ? [1, 1.5] : [1, 2]}
         frameloop={phase === "inside" ? "never" : "always"}
         gl={{ antialias: false, powerPreference: "high-performance" }}
       >

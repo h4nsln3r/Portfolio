@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import { AdditiveBlending, Color, type Group, type Mesh } from "three";
 import { sun } from "./bodies";
@@ -19,6 +19,7 @@ const Sun = ({ system, hovered, onHover }: SunProps) => {
   const surface = useRef<Mesh>(null);
   const corona = useRef<Mesh>(null);
   const hoverAmount = useRef(0);
+  const compact = useThree((state) => state.size.width < 900);
   const isHovered = hovered === sun.id;
 
   const uniforms = useMemo(
@@ -52,9 +53,10 @@ const Sun = ({ system, hovered, onHover }: SunProps) => {
   useFrame((state, delta) => {
     const target = isHovered ? 1 : 0;
     hoverAmount.current += (target - hoverAmount.current) * (1 - Math.exp(-delta * 6));
-    uniforms.uTime.value = state.clock.elapsedTime;
+    const time = state.clock.elapsedTime * (compact ? 0.4 : 1);
+    uniforms.uTime.value = time;
     uniforms.uHover.value = hoverAmount.current;
-    coronaUniforms.uTime.value = state.clock.elapsedTime;
+    coronaUniforms.uTime.value = time;
     if (surface.current) surface.current.rotation.y += delta * 0.05;
     if (anchor.current) {
       const pulse = 1 + Math.sin(state.clock.elapsedTime * 1.4) * 0.01;
@@ -68,7 +70,7 @@ const Sun = ({ system, hovered, onHover }: SunProps) => {
   return (
     <group ref={anchor}>
       <mesh ref={surface}>
-        <sphereGeometry args={[SUN_RADIUS, 128, 128]} />
+        <sphereGeometry args={[SUN_RADIUS, compact ? 64 : 128, compact ? 64 : 128]} />
         <shaderMaterial
           vertexShader={sphereVertex}
           fragmentShader={sunFragment}
