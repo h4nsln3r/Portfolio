@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { setSpaceScrollLocked } from "../../hooks/useSpaceScroll";
 import { MENU_PLANET_IDS, getPlanets } from "../SolarSystem/bodies";
-import { requestLanding } from "../SolarSystem/landing";
+import { requestLanding, requestOverview } from "../SolarSystem/landing";
 import { LANGUAGES, useLang, type Lang } from "../../i18n/language";
 import "./header.scss";
 
@@ -13,7 +13,7 @@ const reduced =
 
 const copy: Record<
   Lang,
-  { role: string; open: string; close: string; nav: string; language: string }
+  { role: string; open: string; close: string; nav: string; language: string; space: string }
 > = {
   sv: {
     role: "Webbutvecklare",
@@ -21,6 +21,7 @@ const copy: Record<
     close: "Stäng meny",
     nav: "Huvudmeny",
     language: "Språk",
+    space: "Rymden",
   },
   en: {
     role: "Web Developer",
@@ -28,6 +29,7 @@ const copy: Record<
     close: "Close menu",
     nav: "Main navigation",
     language: "Language",
+    space: "Space",
   },
 };
 
@@ -124,6 +126,12 @@ const Header = () => {
     requestLanding(id);
   };
 
+  const goToSpace = () => {
+    close();
+    if (!isStart) navigate("/");
+    requestOverview();
+  };
+
   return (
     <header className={`header ${isStart ? "header--overlay" : ""}`}>
       <div className="header__brand">
@@ -165,6 +173,20 @@ const Header = () => {
         <div className="menu-overlay__glow" aria-hidden="true" />
         <nav className="menu-overlay__nav" aria-label={t.nav}>
           <ul>
+            <li className="menu-overlay__item">
+              <button
+                type="button"
+                className={`menu-overlay__link ${isStart ? "menu-overlay__link--active" : ""}`}
+                style={{ "--planet-glow": "#dbe7ff" } as CSSProperties}
+                data-menu-item
+                tabIndex={open ? 0 : -1}
+                aria-current={isStart ? "page" : undefined}
+                onClick={goToSpace}
+              >
+                <span className="menu-overlay__dot" aria-hidden="true" />
+                {t.space}
+              </button>
+            </li>
             {menuPlanets.map((planet) => (
               <li key={planet.id} className="menu-overlay__item">
                 <button

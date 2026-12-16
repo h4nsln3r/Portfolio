@@ -157,6 +157,59 @@ $ink-rule: #dcd9e3;
   color: $ink-muted;
 }
 
+@media screen and (max-width: 720px) {
+  .doc-page {
+    margin-inline: -0.65rem;
+    padding: 0.25rem 0 3.5rem;
+  }
+
+  .doc-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+    padding-inline: 0.15rem;
+
+    &__switch {
+      display: flex;
+      width: 100%;
+
+      a {
+        flex: 1;
+        justify-content: center;
+        padding: 0.55rem 0.65rem;
+        text-align: center;
+      }
+    }
+
+    &__actions {
+      gap: 0.5rem;
+    }
+
+    button,
+    a {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.55rem 0.9rem;
+    }
+  }
+
+  .doc {
+    border-radius: 4px;
+    padding: 1.25rem 1.05rem 2rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    overflow-wrap: break-word;
+  }
+
+  .doc-section {
+    margin-top: 1.65rem;
+
+    &__title {
+      letter-spacing: 0.12em;
+    }
+  }
+}
+
 @media print {
   @page {
     margin: 14mm;

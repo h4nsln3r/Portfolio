@@ -6,7 +6,7 @@ import Scene from "./Scene";
 import PlanetPanel from "./PlanetPanel";
 import TargetReadout, { type ReadoutTarget } from "./TargetReadout";
 import WaterWorld from "./WaterWorld";
-import { onLandingRequest } from "./landing";
+import { onLandingRequest, onOverviewRequest } from "./landing";
 import { scrollSpaceToTop, setSpaceScrollLocked } from "../../hooks/useSpaceScroll";
 import { markReady } from "../Preloader/loading";
 import { useLang, type Lang } from "../../i18n/language";
@@ -167,6 +167,22 @@ const SolarSystem = () => {
       if (current === "inside") setPhase("returning");
     });
   }, [sceneReady, land]);
+
+  const returnToSpace = useCallback(() => {
+    queuedLanding.current = null;
+    scrollSpaceToTop();
+    system.scroll.current = 0;
+    setInFlight(false);
+    setAwayFromHome(false);
+    setHovered(null);
+    const current = phaseRef.current;
+    if (current === "inside" || current === "diving") setPhase("returning");
+  }, [system]);
+
+  useEffect(() => {
+    if (!sceneReady) return;
+    return onOverviewRequest(returnToSpace);
+  }, [sceneReady, returnToSpace]);
 
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const handleDiveComplete = useCallback(

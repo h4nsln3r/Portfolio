@@ -20,4 +20,7 @@ export default defineConfig(({ command }) => ({
     },
   ],
   base: command === "build" ? pagesBase : "/",
+  server: {
+    host: true,
+  },
 }));
