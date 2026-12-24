@@ -37,7 +37,9 @@ const Scene = ({
 
   const sky = useRef<Group>(null);
 
-  useFrame((state, delta) => {
+  useFrame((state, rawDelta) => {
+    // The loop pauses while a planet page is open; don't let the resume frame jump the orbits.
+    const delta = Math.min(rawDelta, 1 / 20);
     sky.current?.position.copy(state.camera.position).multiplyScalar(SKY_FOLLOW);
 
     const target = phase === "orbit" ? (hovered ? 0.12 : 1) : 0;

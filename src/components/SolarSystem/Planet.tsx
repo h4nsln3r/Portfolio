@@ -12,7 +12,7 @@ import {
 } from "three";
 import type { Line2 } from "three-stdlib";
 import type { Planet as PlanetData } from "./bodies";
-import type { BodyHandlers, SystemRefs } from "./system";
+import { HOVER_SCALE, type BodyHandlers, type SystemRefs } from "./system";
 import {
   atmosphereFragment,
   alpineFragment,
@@ -137,8 +137,9 @@ const Planet = ({
     };
   }, [planet.id, system]);
 
-  useFrame((state, delta) => {
+  useFrame((state, rawDelta) => {
     if (!anchor.current || !body.current) return;
+    const delta = Math.min(rawDelta, 1 / 20);
 
     const angle = planet.phase + system.clock.current * planet.speed;
     anchor.current.position.set(
@@ -151,7 +152,7 @@ const Planet = ({
 
     const target = isHovered || isSelected ? 1 : 0;
     hoverAmount.current += (target - hoverAmount.current) * (1 - Math.exp(-delta * 8));
-    const scale = 1 + hoverAmount.current * 0.18;
+    const scale = 1 + hoverAmount.current * (HOVER_SCALE - 1);
     anchor.current.scale.setScalar(scale);
 
     if (showOrbit) {

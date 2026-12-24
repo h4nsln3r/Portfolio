@@ -6,6 +6,7 @@ import Scene from "./Scene";
 import PlanetPanel from "./PlanetPanel";
 import TargetReadout, { type ReadoutTarget } from "./TargetReadout";
 import WaterWorld from "./WaterWorld";
+import DiveBubbles from "./DiveBubbles";
 import { onLandingRequest, onOverviewRequest } from "./landing";
 import { scrollSpaceToTop, setSpaceScrollLocked } from "../../hooks/useSpaceScroll";
 import { markReady } from "../Preloader/loading";
@@ -303,6 +304,8 @@ const SolarSystem = () => {
       <div className="solar__scroll" aria-hidden="true">
         <span />
       </div>
+
+      {isAbyss && phase !== "orbit" && <DiveBubbles surfaced={phase !== "diving"} />}
 
       {selectedBody &&
         (phase === "inside" || phase === "returning") &&

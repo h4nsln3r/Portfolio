@@ -3,12 +3,14 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { MathUtils, Spherical, Vector3, type PerspectiveCamera } from "three";
 import gsap from "gsap";
 import { planets } from "./bodies";
-import type { Phase, SystemRefs } from "./system";
+import { HOVER_SCALE, OCEAN_DIVE_SECONDS, type Phase, type SystemRefs } from "./system";
 import { VOYAGE_SCROLL } from "./voyage";
 
 const HOME_FOV = 45;
 const FAR_RADIUS = 420;
 const MAX_WARP_FOV = 16;
+const RETURN_SPREAD = 18;
+const MAX_FRAME_DELTA = 1 / 20;
 /** Default framing — farther from the planets, where the name/HUD lives. */
 const VIEW_RADIUS_DESKTOP = 52;
 const VIEW_RADIUS_TABLET = 58;
@@ -236,7 +238,7 @@ const CameraRig = ({
     const target = system.registry.get(selected);
     if (!target) return;
 
-    camera.near = 0.05;
+    camera.near = 0.02;
     camera.far = 800;
     camera.updateProjectionMatrix();
 
@@ -244,41 +246,37 @@ const CameraRig = ({
     const startLook = lookAt.current.clone();
     const startFov = camera.fov;
     const live = new Vector3();
-    const end = new Vector3();
+    const startDir = new Vector3();
     const approach = new Vector3();
     const proxy = { k: 0 };
     let entered = false;
 
+    target.getWorldPosition(live);
+    const startDistance = Math.max(startPosition.distanceTo(live), 1);
+    startDir.copy(startPosition).sub(live).normalize();
+
     const isOcean = selected === "abyss";
-    // End inside the planet so its surface fills the entire frame before the overlay.
-    const approachDistance = selectedRadius * (isOcean ? -0.45 : -0.25);
-    const diveDuration = isOcean ? 3.2 : 2.6;
+    // Selected planets are scaled up by the hover state, so stop just above that surface.
+    const endDistance = selectedRadius * HOVER_SCALE * 1.04;
+    const ratio = endDistance / startDistance;
+    const diveDuration = isOcean ? OCEAN_DIVE_SECONDS : 2.6;
 
     const tween = gsap.to(proxy, {
       k: 1,
       duration: diveDuration,
-      // Creep in, then punch through into the planet.
-      ease: "power3.in",
+      ease: "power1.inOut",
       onUpdate: () => {
+        const k = proxy.k;
         target.getWorldPosition(live);
-        approach.copy(startPosition).sub(live).normalize();
-        approach.y += isOcean ? 0.35 : 0.1;
+        // Distance shrinks geometrically, so the planet grows at a steady rate instead of popping.
+        const distance = startDistance * Math.pow(ratio, k);
+        approach.copy(startDir);
+        approach.y += (isOcean ? 0.35 : 0.1) * k;
         approach.normalize();
-        end.copy(live).addScaledVector(approach, approachDistance);
-
-        // Extra late acceleration so the last stretch feels like a rush.
-        const plunge =
-          proxy.k < 0.55
-            ? proxy.k * 0.55
-            : 0.55 * 0.55 + Math.pow((proxy.k - 0.55) / 0.45, 1.7) * (1 - 0.55 * 0.55);
-        camera.position.lerpVectors(startPosition, end, plunge);
-        lookAt.current.lerpVectors(startLook, live, Math.min(1, proxy.k * 1.5));
+        camera.position.copy(live).addScaledVector(approach, distance);
+        lookAt.current.lerpVectors(startLook, live, MathUtils.smootherstep(k, 0, 0.55));
         camera.lookAt(lookAt.current);
-        camera.fov = MathUtils.lerp(
-          startFov,
-          isOcean ? 110 : 92,
-          Math.pow(proxy.k, 1.6)
-        );
+        camera.fov = MathUtils.lerp(startFov, isOcean ? 110 : 92, Math.pow(k, 2.2));
         camera.updateProjectionMatrix();
 
         // Wait until the planet has fully covered the view.
@@ -310,15 +308,18 @@ const CameraRig = ({
 
     const tween = gsap.to(proxy, {
       k: 1,
-      duration: 1.8,
-      delay: 0.25,
-      ease: "power3.inOut",
+      duration: 2,
+      delay: 0.2,
+      ease: "power2.inOut",
       onUpdate: () => {
+        const k = proxy.k;
         const home = computeHome(0, 0);
-        camera.position.lerpVectors(startPosition, home, proxy.k);
-        lookAt.current.lerpVectors(startLook, desiredLook.current, proxy.k);
+        // Pull out geometrically so the planet shrinks away evenly rather than snapping off.
+        const pull = (Math.pow(RETURN_SPREAD, k) - 1) / (RETURN_SPREAD - 1);
+        camera.position.lerpVectors(startPosition, home, pull);
+        lookAt.current.lerpVectors(startLook, desiredLook.current, MathUtils.smootherstep(k, 0.1, 0.9));
         camera.lookAt(lookAt.current);
-        camera.fov = MathUtils.lerp(startFov, HOME_FOV, proxy.k);
+        camera.fov = MathUtils.lerp(startFov, HOME_FOV, k);
         camera.updateProjectionMatrix();
       },
       onComplete: onReturnComplete,
@@ -331,8 +332,9 @@ const CameraRig = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, camera, onReturnComplete]);
 
-  useFrame((state, delta) => {
+  useFrame((state, rawDelta) => {
     if (phase !== "orbit") return;
+    const delta = Math.min(rawDelta, MAX_FRAME_DELTA);
 
     const orbitState = orbit.current;
     if (!orbitState.dragging) {
