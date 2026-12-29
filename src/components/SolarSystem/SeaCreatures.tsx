@@ -459,64 +459,430 @@ const KELP = [
 
 const ANEMONES = [
   { x: 420, color: "#6ff7ff" },
-  { x: 760, color: "#ff8bd8" },
+  { x: 860, color: "#ff8bd8" },
   { x: 1260, color: "#9dff8a" },
 ];
 
-export const Seafloor = () => {
-  const sand = useSvgId();
-  const chestGlow = useSvgId();
+export const Skeleton = () => {
+  const bone = useSvgId();
+  const shade = useSvgId();
+
   return (
-    <div className="ww-floor">
-      <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" className="ww-floor__svg">
+    <svg viewBox="0 0 220 230" className="ww-creature" aria-hidden>
+      <defs>
+        <linearGradient id={bone} x1="0.2" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stopColor="#f4eee3" />
+          <stop offset="0.55" stopColor="#e4d9c6" />
+          <stop offset="1" stopColor="#cbbda6" />
+        </linearGradient>
+        <linearGradient id={shade} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d8ccb8" />
+          <stop offset="1" stopColor="#b7aa94" />
+        </linearGradient>
+      </defs>
+
+      <ellipse cx="110" cy="222" rx="58" ry="6.5" fill="#02060c" opacity="0.45" />
+
+      <g fill={`url(#${bone})`} stroke="#2a241c" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+        {/* Far leg: thigh forward, knee up, shin down */}
+        <path d="M96 186 C82 180, 64 168, 58 156 C54 148, 62 144, 70 150 C80 160, 92 174, 102 184 Z" />
+        <circle cx="60" cy="152" r="7.2" fill={`url(#${shade})`} />
+        <path d="M56 156 C48 170, 46 188, 52 204 C56 212, 66 212, 68 202 C66 186, 64 170, 64 156 Z" />
+        <path d="M46 204 C44 214, 54 220, 70 216 C78 214, 78 206, 70 204 C62 206, 52 206, 46 204 Z" />
+
+        {/* Pelvis resting on the sand */}
+        <path d="M80 176 C72 172, 68 184, 74 196 C82 208, 98 210, 110 200 C122 210, 140 208, 148 196 C154 184, 150 172, 140 176 C130 184, 118 186, 110 184 C102 186, 90 184, 80 176 Z" />
+        <ellipse cx="92" cy="190" rx="7.5" ry="9" fill="#1a1410" stroke="none" />
+        <ellipse cx="128" cy="190" rx="7.5" ry="9" fill="#1a1410" stroke="none" />
+        <path d="M102 196 Q110 206 118 196" fill="none" stroke="#2a241c" strokeWidth="1.6" />
+
+        {/* Near leg */}
+        <path d="M124 184 C140 178, 158 166, 166 154 C170 146, 162 142, 154 148 C144 158, 132 172, 122 182 Z" />
+        <circle cx="164" cy="150" r="7.4" fill={`url(#${shade})`} />
+        <path d="M168 154 C176 168, 178 186, 172 202 C168 210, 158 210, 156 200 C158 184, 160 168, 162 154 Z" />
+        <path d="M154 202 C152 212, 162 218, 180 214 C188 212, 188 204, 178 202 C170 204, 160 204, 154 202 Z" />
+
+        {/* Upper body leans back against the rock */}
+        <g transform="rotate(-18 110 178)">
+          {/* Far arm resting over the raised knee */}
+          <path d="M88 90 C74 100, 62 114, 58 130 C56 140, 64 144, 70 136 C74 124, 82 110, 92 98 Z" />
+          <circle cx="60" cy="136" r="5.6" fill={`url(#${shade})`} />
+          <path d="M56 140 C50 150, 50 160, 56 166 C62 170, 68 166, 68 158 C66 150, 62 144, 60 140 Z" />
+          <path d="M52 164 l-6 6 m8 -4 l-2 8 m7 -6 l3 8 m5 -6 l6 4" fill="none" stroke="#d9d0c0" strokeWidth="2.3" />
+
+          {/* Spine and ribcage */}
+          <path d="M106 76 L104 176" fill="none" stroke={`url(#${shade})`} strokeWidth="7.5" />
+          {[80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160].map((y) => (
+            <rect key={y} x="101" y={y} width="10" height="6.2" rx="2" fill={`url(#${shade})`} />
+          ))}
+          <path d="M88 84 C78 82, 74 90, 82 94 C92 90, 102 88, 110 88 C120 88, 132 90, 140 94 C148 90, 144 82, 134 84" fill="none" stroke={`url(#${bone})`} strokeWidth="4" />
+          <path d="M84 94 C72 100, 68 112, 76 118 C88 112, 98 106, 106 104" fill="none" stroke={`url(#${bone})`} strokeWidth="3.3" />
+          <path d="M134 94 C146 100, 150 112, 142 118 C130 112, 120 106, 112 104" fill="none" stroke={`url(#${bone})`} strokeWidth="3.3" />
+          <path d="M82 104 C70 110, 66 122, 76 128 C88 122, 98 116, 106 114" fill="none" stroke={`url(#${bone})`} strokeWidth="3.3" />
+          <path d="M136 104 C148 110, 152 122, 142 128 C130 122, 120 116, 112 114" fill="none" stroke={`url(#${bone})`} strokeWidth="3.3" />
+          <path d="M82 114 C70 120, 68 132, 78 136 C90 130, 98 124, 106 122" fill="none" stroke={`url(#${bone})`} strokeWidth="3.2" />
+          <path d="M136 114 C148 120, 150 132, 140 136 C128 130, 120 124, 112 122" fill="none" stroke={`url(#${bone})`} strokeWidth="3.2" />
+          <path d="M84 124 C74 130, 72 140, 82 144 C92 138, 100 132, 106 130" fill="none" stroke={`url(#${bone})`} strokeWidth="3" />
+          <path d="M134 124 C144 130, 146 140, 136 144 C126 138, 118 132, 112 130" fill="none" stroke={`url(#${bone})`} strokeWidth="3" />
+          <path d="M106 92 L106 138" fill="none" stroke="#efe6d6" strokeWidth="3" />
+          <path d="M100 138 Q110 146 120 138" fill="none" stroke={`url(#${bone})`} strokeWidth="2.8" />
+
+          {/* Skull */}
+          <path d="M88 46 C86 24, 98 12, 113 11 C130 10, 142 24, 141 44 C140 56, 134 64, 126 68 L100 68 C92 64, 88 56, 88 46 Z" />
+          <path d="M94 36 C100 30, 108 30, 112 36" fill="none" stroke="#b7aa94" strokeWidth="2.3" />
+          <path d="M116 35 C122 29, 130 30, 134 36" fill="none" stroke="#b7aa94" strokeWidth="2.3" />
+          <path d="M90 50 C84 52, 84 60, 92 62" fill={`url(#${shade})`} />
+          <path d="M138 49 C146 51, 146 60, 136 62" fill={`url(#${shade})`} />
+          <path d="M98 66 L98 76 Q110 82 124 76 L124 66 C116 70, 106 70, 98 66 Z" />
+          <path d="M101 70 h3.4 v4.4 h-3.4 Z M105.6 70.4 h3.4 v4.6 h-3.4 Z M110.4 70.4 h3.4 v4.4 h-3.4 Z M115.2 70 h3.2 v4.2 h-3.2 Z" fill="#f3ecdf" stroke="#2a241c" strokeWidth="0.7" />
+
+          {/* Near arm, hand toward the shovel */}
+          <path d="M132 90 C146 94, 158 104, 166 118 C170 126, 164 132, 156 126 C150 116, 142 104, 132 98 Z" />
+          <circle cx="164" cy="124" r="5.8" fill={`url(#${shade})`} />
+          <path d="M166 128 C176 136, 182 144, 180 154 C176 160, 168 158, 166 150 C166 142, 164 134, 162 128 Z" />
+          <path d="M178 152 l7 4 m-5 4 l7 6 m-9 2 l5 7 m-11 0 l2 8" fill="none" stroke="#d9d0c0" strokeWidth="2.3" />
+
+          <ellipse cx="102" cy="40" rx="7.2" ry="9" fill="#140f0c" stroke="none" />
+          <ellipse cx="123" cy="39" rx="7.2" ry="9" fill="#140f0c" stroke="none" />
+          <path d="M110 48 L115 59 L106 59 Z" fill="#140f0c" stroke="none" />
+          <path d="M100 66 h24" fill="none" stroke="#1a1410" strokeWidth="1.3" />
+        </g>
+      </g>
+    </svg>
+  );
+};
+
+export const SeafloorRock = () => {
+  const rock = useSvgId();
+  const moss = useSvgId();
+
+  return (
+    <svg viewBox="0 0 240 210" className="ww-creature" aria-hidden>
+      <defs>
+        <linearGradient id={rock} x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0" stopColor="#314e62" />
+          <stop offset="0.4" stopColor="#1a3344" />
+          <stop offset="1" stopColor="#0b1822" />
+        </linearGradient>
+        <linearGradient id={moss} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1a4a46" />
+          <stop offset="1" stopColor="#0c2428" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="118" cy="196" rx="96" ry="11" fill="#02060c" opacity="0.42" />
+      <path
+        d="M22 178 C14 148, 24 100, 50 68 C70 42, 104 24, 142 30 C176 36, 206 62, 218 98 C230 132, 220 168, 190 184 C154 202, 96 204, 58 192 C36 186, 26 184, 22 178 Z"
+        fill={`url(#${rock})`}
+        stroke="#071018"
+        strokeWidth="2.2"
+      />
+      <path d="M56 74 C84 42, 132 34, 170 52" fill="none" stroke="#4a7188" strokeWidth="5" strokeLinecap="round" opacity="0.38" />
+      <path d="M74 96 C96 80, 128 78, 154 92" fill="none" stroke="#2c5166" strokeWidth="3" opacity="0.45" />
+      <path d="M90 64 l18 38 l-12 30" fill="none" stroke="#08141c" strokeWidth="2.2" opacity="0.7" />
+      <path d="M152 70 l-14 30 l18 24" fill="none" stroke="#08141c" strokeWidth="1.8" opacity="0.6" />
+      <path d="M54 148 C70 138, 92 140, 104 152 C90 160, 66 160, 54 148 Z" fill={`url(#${moss})`} opacity="0.7" />
+      <ellipse cx="168" cy="156" rx="16" ry="7" fill="#123832" opacity="0.45" />
+      <path d="M188 168 C196 150, 214 146, 226 158 C220 176, 200 182, 188 168 Z" fill="#122838" stroke="#071018" strokeWidth="1.6" />
+    </svg>
+  );
+};
+
+export const Shovel = () => (
+  <svg viewBox="0 0 56 156" className="ww-creature" aria-hidden>
+    <path d="M18 12 Q28 -2 38 12" fill="none" stroke="#8a5a32" strokeWidth="5" strokeLinecap="round" />
+    <rect x="25" y="12" width="6" height="92" rx="3" fill="#8a5a32" />
+    <rect x="26.5" y="16" width="2" height="84" rx="1" fill="#c48a52" opacity="0.55" />
+    <path d="M12 100 L44 100 L39 140 Q28 152 17 140 Z" fill="#9aa3ad" stroke="#4d5560" strokeWidth="2" />
+    <path d="M18 108 L38 108 L35 128 Q28 134 21 128 Z" fill="#c5ced6" opacity="0.45" />
+    <path d="M0 114 Q14 102 28 108 Q42 101 56 114 Q51 140 28 155 Q5 140 0 114 Z" fill="#132838" />
+    <path d="M5 118 Q28 108 51 118 Q45 142 28 153 Q11 142 5 118 Z" fill="#1d3d50" />
+    <path d="M9 120 Q28 112 47 120" fill="none" stroke="#3a5d72" strokeWidth="2.2" opacity="0.85" />
+    <ellipse cx="16" cy="116" rx="5.5" ry="2.4" fill="#2a5166" opacity="0.9" />
+    <ellipse cx="40" cy="115" rx="5" ry="2.2" fill="#2a5166" opacity="0.85" />
+  </svg>
+);
+
+type SeafloorProps = {
+  shovelTaken: boolean;
+  digHits: number;
+  opened: boolean;
+  takeLabel: string;
+  digLabel: string;
+  needShovelLabel: string;
+  onTakeShovel: () => void;
+  onDig: () => void;
+};
+
+export const Seafloor = ({
+  shovelTaken,
+  digHits,
+  opened,
+  takeLabel,
+  digLabel,
+  onTakeShovel,
+  onDig,
+}: SeafloorProps) => {
+  const sand = useSvgId();
+  return (
+    <div
+      className={`ww-floor ${shovelTaken ? "is-armed" : ""} ${opened ? "is-opened" : ""}`}
+      style={{ "--dig": digHits } as CSSProperties}
+    >
+      <div className="ww-floor__chasm" aria-hidden>
+        <span className="ww-floor__chasm-glow" />
+      </div>
+      <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" className="ww-floor__svg" aria-hidden>
         <defs>
           <linearGradient id={sand} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#0c1d30" />
             <stop offset="1" stopColor="#03070d" />
           </linearGradient>
+        </defs>
+        <g className="ww-floor__side ww-floor__side--left">
+          <path
+            d={
+              opened
+                ? "M0 260 Q140 170 260 230 Q380 150 520 240 Q580 278 628 318 L640 400 L0 400 Z"
+                : "M0 260 Q140 170 260 230 Q380 150 520 240 Q600 290 660 330 L0 330 Z"
+            }
+            fill="#06101d"
+          />
+          {KELP.filter(({ x }) => x < 720).map(({ x, h, delay }) => (
+            <path
+              key={x}
+              className="ww-kelp"
+              style={{ animationDelay: `${delay}s` }}
+              d={`M${x} 330 C ${x - 24} ${330 - h * 0.35}, ${x + 26} ${330 - h * 0.65}, ${x - 6} ${330 - h}`}
+              stroke="#0f4a45"
+              strokeWidth="11"
+              strokeLinecap="round"
+              fill="none"
+            />
+          ))}
+          <path
+            d={
+              opened
+                ? "M0 312 Q280 274 520 292 Q590 300 628 318 L642 346 L612 372 L638 400 L0 400 Z"
+                : "M0 312 Q360 270 720 300 L720 400 L0 400 Z"
+            }
+            fill={`url(#${sand})`}
+          />
+          {opened && (
+            <path d="M628 318 L642 346 L612 372 L638 400 L668 400 L640 370 L668 344 L650 318 Z" fill="#1a3144" />
+          )}
+          <path d="M560 318 l-10 -40 m10 40 l14 -52 l-6 -18 m6 18 l12 -10 m-12 52 l26 -30" stroke="#4a1d45" strokeWidth="7" strokeLinecap="round" fill="none" />
+          {ANEMONES.filter(({ x }) => x < 720).map(({ x, color }, i) => (
+            <g key={x} className="ww-anemone" style={{ animationDelay: `${-i * 0.8}s`, color }}>
+              {[-24, -12, 0, 12, 24].map((spread) => (
+                <g key={spread}>
+                  <path d={`M${x} 316 Q${x + spread * 0.4} 296 ${x + spread} 284`} stroke={color} strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.55" />
+                  <circle cx={x + spread} cy={284} r="4" fill={color} />
+                </g>
+              ))}
+            </g>
+          ))}
+        </g>
+        <g className="ww-floor__side ww-floor__side--right">
+          <path
+            d={
+              opened
+                ? "M812 318 Q880 286 940 250 Q1060 150 1180 220 Q1300 160 1440 230 L1440 400 L800 400 Z"
+                : "M800 330 Q880 290 940 250 Q1060 150 1180 220 Q1300 160 1440 230 L1440 330 Z"
+            }
+            fill="#06101d"
+          />
+          {KELP.filter(({ x }) => x >= 720).map(({ x, h, delay }) => (
+            <path
+              key={x}
+              className="ww-kelp"
+              style={{ animationDelay: `${delay}s` }}
+              d={`M${x} 330 C ${x - 24} ${330 - h * 0.35}, ${x + 26} ${330 - h * 0.65}, ${x - 6} ${330 - h}`}
+              stroke="#0f4a45"
+              strokeWidth="11"
+              strokeLinecap="round"
+              fill="none"
+            />
+          ))}
+          <path
+            d={
+              opened
+                ? "M812 318 Q980 312 1180 304 Q1320 292 1440 290 L1440 400 L792 400 L818 368 L788 342 L812 318 Z"
+                : "M720 300 Q1080 318 1440 290 L1440 400 L720 400 Z"
+            }
+            fill={`url(#${sand})`}
+          />
+          {opened && (
+            <path d="M812 318 L788 342 L818 368 L792 400 L762 400 L790 366 L764 340 L784 318 Z" fill="#1a3144" />
+          )}
+          {ANEMONES.filter(({ x }) => x >= 720).map(({ x, color }, i) => (
+            <g key={x} className="ww-anemone" style={{ animationDelay: `${-i * 0.8}s`, color }}>
+              {[-24, -12, 0, 12, 24].map((spread) => (
+                <g key={spread}>
+                  <path d={`M${x} 316 Q${x + spread * 0.4} 296 ${x + spread} 284`} stroke={color} strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.55" />
+                  <circle cx={x + spread} cy={284} r="4" fill={color} />
+                </g>
+              ))}
+            </g>
+          ))}
+        </g>
+      </svg>
+      <div className="ww-floor__near">
+        <Crab />
+        <div className="ww-rock">
+          <SeafloorRock />
+        </div>
+        <div className="ww-skeleton">
+          <Skeleton />
+        </div>
+        {!shovelTaken && (
+          <button type="button" className="ww-shovel" onClick={onTakeShovel} aria-label={takeLabel} title={takeLabel}>
+            <Shovel />
+          </button>
+        )}
+        {shovelTaken && !opened && (
+          <button
+            type="button"
+            className="ww-dig"
+            onClick={onDig}
+            aria-label={digLabel}
+          >
+            <span className="ww-dig__mound" />
+            <span className="ww-dig__hole" />
+            <span className="ww-dig__glow" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const TUNNEL_LEDGES = [8, 18, 29, 41, 53, 64, 76, 87];
+
+export const Tunnel = () => (
+  <div className="ww-tunnel" aria-hidden>
+    <div className="ww-tunnel__mouth" />
+    <div className="ww-tunnel__wall ww-tunnel__wall--left" />
+    <div className="ww-tunnel__wall ww-tunnel__wall--right" />
+    <div className="ww-tunnel__shaft" />
+    {TUNNEL_LEDGES.map((top, i) => (
+      <span
+        key={top}
+        className={`ww-tunnel__ledge ${i % 2 ? "ww-tunnel__ledge--right" : "ww-tunnel__ledge--left"}`}
+        style={{ top: `${top}%` }}
+      />
+    ))}
+    <div className="ww-tunnel__glow" />
+  </div>
+);
+
+export const AlienFish = () => {
+  const body = useSvgId();
+  return (
+    <svg viewBox="0 0 150 70" className="ww-creature">
+      <defs>
+        <linearGradient id={body} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3a1860" />
+          <stop offset="1" stopColor="#12081f" />
+        </linearGradient>
+      </defs>
+      <g className="ww-tail">
+        <path d="M34 36 L6 16 Q16 36 6 56 Z" fill="#241038" />
+      </g>
+      <path d="M70 16 Q92 -2 108 18 Z" fill="#4a2080" />
+      <ellipse cx="82" cy="36" rx="48" ry="22" fill={`url(#${body})`} />
+      <circle cx="58" cy="30" r="4.2" fill="#d8ff6a" className="ww-glow-dot" />
+      <circle cx="74" cy="26" r="5.4" fill="#7dffef" className="ww-glow-dot" />
+      <circle cx="92" cy="30" r="4.6" fill="#ff7ad9" className="ww-glow-dot" />
+      <circle cx="108" cy="34" r="3.4" fill="#d8ff6a" className="ww-glow-dot" />
+      <circle cx="112" cy="40" r="7" fill="#0a0614" />
+      <circle cx="114" cy="39" r="2.4" fill="#f4ffb0" />
+      <path d="M118 48 Q128 54 136 46" stroke="#7dffef" strokeWidth="2" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+};
+
+export const Eel = () => (
+  <svg viewBox="0 0 280 70" className="ww-creature ww-eel">
+    <path
+      className="ww-eel__body"
+      d="M8 40 C 40 8, 70 62, 110 34 C 150 8, 180 60, 220 32 C 246 16, 262 28, 272 36 C 260 48, 244 52, 220 42 C 180 70, 150 18, 110 46 C 70 72, 40 18, 8 40 Z"
+      fill="#1a0a28"
+    />
+    {[48, 86, 124, 162, 200, 236].map((x, i) => (
+      <circle key={x} cx={x} cy={i % 2 ? 30 : 42} r="3.2" fill={i % 2 ? "#7dffef" : "#ff7ad9"} className="ww-glow-dot" />
+    ))}
+    <circle cx="258" cy="34" r="3.4" fill="#f4ffb0" />
+  </svg>
+);
+
+export const AlienJelly = ({ top, left, width, delay = 0 }: { top: number; left: string; width: string; delay?: number }) => {
+  const grad = useSvgId();
+  return (
+    <div
+      className="ww-jelly ww-jelly--alien"
+      style={{ top: `${top}vh`, left, width, "--delay": `${delay}s`, "--glow": "#9dff6a" } as CSSProperties}
+    >
+      <svg viewBox="0 0 90 150" className="ww-creature">
+        <defs>
+          <radialGradient id={grad} cx="0.5" cy="0.3" r="0.8">
+            <stop offset="0" stopColor="#f4ffb0" />
+            <stop offset="1" stopColor="#6a2cff" />
+          </radialGradient>
+        </defs>
+        {[16, 28, 40, 52, 64, 76].map((x, i) => (
+          <path
+            key={x}
+            className="ww-tentacle"
+            style={{ animationDelay: `${-i * 0.35}s` }}
+            d={`M${x} 52 q ${i % 2 ? 8 : -8} 22 0 44 q ${i % 2 ? -8 : 8} 22 0 40`}
+            stroke={i % 2 ? "#9dff6a" : "#c08cff"}
+            strokeWidth={i === 2 || i === 3 ? 3.4 : 2.2}
+            fill="none"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+        ))}
+        <g className="ww-bell">
+          <path d="M8 54 Q8 8 45 8 Q82 8 82 54 Q70 46 58 54 Q45 46 32 54 Q20 46 8 54 Z" fill={`url(#${grad})`} opacity="0.9" />
+          <circle cx="32" cy="34" r="3.2" fill="#12081f" />
+          <circle cx="45" cy="30" r="3.6" fill="#12081f" />
+          <circle cx="58" cy="34" r="3.2" fill="#12081f" />
+        </g>
+      </svg>
+    </div>
+  );
+};
+
+export const TreasureFloor = () => {
+  const rock = useSvgId();
+  const chestGlow = useSvgId();
+  return (
+    <div className="ww-treasure">
+      <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" className="ww-floor__svg" aria-hidden>
+        <defs>
+          <linearGradient id={rock} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#14081c" />
+            <stop offset="1" stopColor="#050208" />
+          </linearGradient>
           <radialGradient id={chestGlow}>
-            <stop offset="0" stopColor="#ffe08a" stopOpacity="0.7" />
+            <stop offset="0" stopColor="#ffe08a" stopOpacity="0.85" />
             <stop offset="1" stopColor="#ffb84a" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <path d="M0 260 Q140 170 260 230 Q380 150 520 240 Q600 290 660 330 L0 330 Z" fill="#06101d" />
-        <path d="M800 330 Q880 290 940 250 Q1060 150 1180 220 Q1300 160 1440 230 L1440 330 Z" fill="#06101d" />
-        {KELP.map(({ x, h, delay }) => (
-          <path
-            key={x}
-            className="ww-kelp"
-            style={{ animationDelay: `${delay}s` }}
-            d={`M${x} 330 C ${x - 24} ${330 - h * 0.35}, ${x + 26} ${330 - h * 0.65}, ${x - 6} ${330 - h}`}
-            stroke="#0f4a45"
-            strokeWidth="11"
-            strokeLinecap="round"
-            fill="none"
-          />
-        ))}
-        <path d="M0 312 Q360 270 720 300 T1440 290 L1440 400 L0 400 Z" fill={`url(#${sand})`} />
-        <path d="M560 318 l-10 -40 m10 40 l14 -52 l-6 -18 m6 18 l12 -10 m-12 52 l26 -30" stroke="#4a1d45" strokeWidth="7" strokeLinecap="round" fill="none" />
-        {ANEMONES.map(({ x, color }, i) => (
-          <g key={x} className="ww-anemone" style={{ animationDelay: `${-i * 0.8}s`, color }}>
-            {[-24, -12, 0, 12, 24].map((spread) => (
-              <g key={spread}>
-                <path d={`M${x} 316 Q${x + spread * 0.4} 296 ${x + spread} 284`} stroke={color} strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.55" />
-                <circle cx={x + spread} cy={284} r="4" fill={color} />
-              </g>
-            ))}
-          </g>
-        ))}
+        <path d="M0 250 Q180 160 340 230 Q500 140 680 240 L680 330 L0 330 Z" fill="#0a0612" />
+        <path d="M760 330 Q900 180 1080 230 Q1240 150 1440 220 L1440 330 Z" fill="#0a0612" />
+        <path d="M0 312 Q360 268 720 304 T1440 286 L1440 400 L0 400 Z" fill={`url(#${rock})`} />
         <g className="ww-chest">
-          <ellipse cx="960" cy="272" rx="90" ry="60" fill={`url(#${chestGlow})`} className="ww-chest__glow" />
-          <rect x="920" y="282" width="80" height="44" rx="5" fill="#3a2412" />
-          <path d="M920 282 L926 256 Q960 244 994 256 L1000 282 Z" fill="#4b2f17" transform="rotate(-10 920 282)" />
-          <rect x="920" y="282" width="80" height="44" rx="5" fill="none" stroke="#c9a43a" strokeWidth="3" />
-          <rect x="954" y="292" width="12" height="14" rx="2" fill="#c9a43a" />
-          <circle cx="944" cy="281" r="4" fill="#ffe08a" />
-          <circle cx="958" cy="278" r="3.5" fill="#ffe08a" />
-          <circle cx="972" cy="282" r="4" fill="#ffd25a" />
+          <ellipse cx="720" cy="268" rx="110" ry="70" fill={`url(#${chestGlow})`} className="ww-chest__glow" />
+          <rect x="676" y="282" width="88" height="48" rx="5" fill="#3a2412" />
+          <path d="M676 282 L684 252 Q720 238 756 252 L764 282 Z" fill="#4b2f17" transform="rotate(-10 676 282)" />
+          <rect x="676" y="282" width="88" height="48" rx="5" fill="none" stroke="#c9a43a" strokeWidth="3" />
+          <rect x="714" y="294" width="12" height="14" rx="2" fill="#c9a43a" />
+          <circle cx="702" cy="280" r="4.2" fill="#ffe08a" />
+          <circle cx="718" cy="276" r="3.6" fill="#ffe08a" />
+          <circle cx="734" cy="281" r="4.2" fill="#ffd25a" />
         </g>
       </svg>
-      <Crab />
     </div>
   );
 };

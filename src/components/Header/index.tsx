@@ -13,7 +13,16 @@ const reduced =
 
 const copy: Record<
   Lang,
-  { role: string; open: string; close: string; nav: string; language: string; space: string }
+  {
+    role: string;
+    open: string;
+    close: string;
+    nav: string;
+    language: string;
+    space: string;
+    cv: string;
+    cvLabel: string;
+  }
 > = {
   sv: {
     role: "Webbutvecklare",
@@ -22,6 +31,8 @@ const copy: Record<
     nav: "Huvudmeny",
     language: "Språk",
     space: "Rymden",
+    cv: "CV",
+    cvLabel: "Öppna CV",
   },
   en: {
     role: "Web Developer",
@@ -30,6 +41,8 @@ const copy: Record<
     nav: "Main navigation",
     language: "Language",
     space: "Space",
+    cv: "CV",
+    cvLabel: "Open CV",
   },
 };
 
@@ -44,6 +57,7 @@ const Header = () => {
   const { lang, setLang } = useLang();
   const t = copy[lang];
   const isStart = pathname === "/";
+  const isCv = pathname === "/cv";
   const [open, setOpen] = useState(false);
 
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -143,6 +157,15 @@ const Header = () => {
           </p>
         </Link>
       </div>
+
+      <Link
+        to="/cv"
+        className={`header__cv ${isCv ? "header__cv--active" : ""} ${open ? "header__cv--hidden" : ""}`}
+        aria-label={t.cvLabel}
+        aria-current={isCv ? "page" : undefined}
+      >
+        {t.cv}
+      </Link>
 
       <button
         ref={toggleRef}

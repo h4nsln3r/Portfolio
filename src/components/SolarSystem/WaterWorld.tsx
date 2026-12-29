@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Lenis from "lenis";
 import { FaArrowUp } from "react-icons/fa";
 import type { CelestialBody } from "./bodies";
@@ -6,9 +6,12 @@ import { useLang, type Lang } from "../../i18n/language";
 import { makeBubbleSprite, smoothstep } from "./bubbleSprite";
 import { createSwimmers } from "./swimming";
 import {
+  AlienFish,
+  AlienJelly,
   Anglerfish,
   BigFish,
   Clownfish,
+  Eel,
   Jelly,
   Octopus,
   Pufferfish,
@@ -17,6 +20,8 @@ import {
   Seahorse,
   SmallFish,
   Swimmer,
+  TreasureFloor,
+  Tunnel,
   Turtle,
   Whale,
 } from "./SeaCreatures";
@@ -27,10 +32,33 @@ type WaterWorldProps = {
   onClose: () => void;
 };
 
-const copy: Record<Lang, { up: string }> = {
-  sv: { up: "Upp till ytan" },
-  en: { up: "Up to the surface" },
+const copy: Record<
+  Lang,
+  { up: string; takeShovel: string; dig: string; needShovel: string }
+> = {
+  sv: {
+    up: "Upp till ytan",
+    takeShovel: "Ta spaden",
+    dig: "Gräv",
+    needShovel: "Ta spaden först",
+  },
+  en: {
+    up: "Up to the surface",
+    takeShovel: "Take the shovel",
+    dig: "Dig",
+    needShovel: "Take the shovel first",
+  },
 };
+
+const OCEAN_VH = 1500;
+const TUNNEL_VH = 1100;
+const UNDER_VH = 900;
+const DIG_HITS = 4;
+
+const SHOVEL_CURSOR_SVG = encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 48 140"><path d="M16 10 Q24 -2 32 10" fill="none" stroke="#8a5a32" stroke-width="6" stroke-linecap="round"/><rect x="21" y="10" width="6" height="86" rx="3" fill="#8a5a32"/><path d="M10 92 L38 92 L34 126 Q24 136 14 126 Z" fill="#c5ced6" stroke="#4d5560" stroke-width="3"/></svg>`
+);
+const SHOVEL_CURSOR = `url("data:image/svg+xml,${SHOVEL_CURSOR_SVG}") 8 28, auto`;
 
 /** Water colour by depth (0 = surface, 1 = sea floor). */
 const DEPTH_PALETTE: [number, number, number, number][] = [
@@ -43,15 +71,25 @@ const DEPTH_PALETTE: [number, number, number, number][] = [
   [1, 0, 2, 7],
 ];
 
-const depthColor = (depth: number) => {
+const UNDER_PALETTE: [number, number, number, number][] = [
+  [0, 0, 2, 7],
+  [0.35, 8, 0, 18],
+  [0.7, 12, 0, 22],
+  [1, 4, 0, 10],
+];
+
+const samplePalette = (palette: [number, number, number, number][], depth: number) => {
   const d = Math.min(1, Math.max(0, depth));
   let i = 1;
-  while (i < DEPTH_PALETTE.length - 1 && DEPTH_PALETTE[i][0] < d) i++;
-  const [p0, r0, g0, b0] = DEPTH_PALETTE[i - 1];
-  const [p1, r1, g1, b1] = DEPTH_PALETTE[i];
+  while (i < palette.length - 1 && palette[i][0] < d) i++;
+  const [p0, r0, g0, b0] = palette[i - 1];
+  const [p1, r1, g1, b1] = palette[i];
   const t = (d - p0) / (p1 - p0 || 1);
   return `rgb(${Math.round(r0 + (r1 - r0) * t)}, ${Math.round(g0 + (g1 - g0) * t)}, ${Math.round(b0 + (b1 - b0) * t)})`;
 };
+
+const depthColor = (depth: number, under: number) =>
+  under > 0.01 ? samplePalette(UNDER_PALETTE, under) : samplePalette(DEPTH_PALETTE, depth);
 
 const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
   const t = copy[useLang().lang];
@@ -61,6 +99,12 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const columnRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const swimRef = useRef<(time: number, dt: number) => void>(() => {});
+  const openedRef = useRef(false);
+  const [shovelTaken, setShovelTaken] = useState(false);
+  const [digHits, setDigHits] = useState(0);
+  const opened = digHits >= DIG_HITS;
+  openedRef.current = opened;
 
   useEffect(() => {
     closeButton.current?.focus({ preventScroll: true });
@@ -69,6 +113,16 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
   useEffect(() => {
     if (closing) lenisRef.current?.stop();
   }, [closing]);
+
+  useEffect(() => {
+    const column = columnRef.current;
+    if (!column) return;
+    swimRef.current = createSwimmers(column);
+    swimRef.current(0, 0);
+    if (opened) {
+      requestAnimationFrame(() => lenisRef.current?.resize());
+    }
+  }, [opened]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -89,13 +143,11 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
       });
     }
 
-    const swim = createSwimmers(column);
-    swim(0, 0);
-
     const sprite = makeBubbleSprite();
     let dpr = 1;
     let raf = 0;
     let lastDepth = -1;
+    let lastUnder = -1;
     const start = performance.now();
 
     const bubbles = Array.from({ length: 42 }, () => ({
@@ -120,6 +172,14 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
       hue: Math.random() < 0.6 ? "120, 240, 255" : Math.random() < 0.5 ? "150, 255, 170" : "190, 150, 255",
       parallax: 0.3 + Math.random() * 0.6,
     }));
+    const alienSparks = Array.from({ length: 80 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.5 + Math.random() * 1.6,
+      hue: Math.random() < 0.4 ? "157, 255, 106" : Math.random() < 0.5 ? "192, 140, 255" : "255, 122, 217",
+      parallax: 0.25 + Math.random() * 0.7,
+    }));
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -135,21 +195,28 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
       const dt = Math.min((now - last) / 1000, 1 / 20);
       last = now;
       const time = (now - start) / 1000;
-      if (!reduced) swim(time, dt);
+      if (!reduced) swimRef.current(time, dt);
       const { width: w, height: h } = canvas;
       const scrollTop = scroller.scrollTop;
       const max = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
-      const depth = Math.min(1, scrollTop / max);
+      const oceanPx = (OCEAN_VH / 100) * window.innerHeight;
+      const oceanMax = Math.max(1, oceanPx - scroller.clientHeight);
+      const depth = Math.min(1, scrollTop / oceanMax);
+      const under = openedRef.current ? Math.min(1, Math.max(0, (scrollTop - oceanMax) / Math.max(1, max - oceanMax))) : 0;
       const viewSpan = scroller.clientHeight / scroller.scrollHeight;
 
       if (Math.abs(depth - lastDepth) > 0.001) {
         root.style.setProperty("--depth", depth.toFixed(3));
         lastDepth = depth;
       }
+      if (Math.abs(under - lastUnder) > 0.001) {
+        root.style.setProperty("--under", under.toFixed(3));
+        lastUnder = under;
+      }
 
       const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, depthColor(depth - viewSpan * 0.3));
-      sky.addColorStop(1, depthColor(depth + viewSpan * 0.9));
+      sky.addColorStop(0, depthColor(depth - viewSpan * 0.3, under));
+      sky.addColorStop(1, depthColor(depth + viewSpan * 0.9, Math.min(1, under + viewSpan)));
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
@@ -179,7 +246,7 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
       }
 
       const rays = 1 - smoothstep(0, 0.32, depth);
-      if (rays > 0.01) {
+      if (rays > 0.01 && under < 0.05) {
         const cx = w * 0.5;
         const rayTop = surfaceY * 0.35;
         for (let i = 0; i < 8; i++) {
@@ -201,7 +268,7 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
       }
 
       // Drifting particles move against the scroll, which sells the descent.
-      const snowAlpha = 0.18 + depth * 0.45;
+      const snowAlpha = (0.18 + depth * 0.45) * (1 - under * 0.7);
       ctx.fillStyle = "rgb(200, 235, 255)";
       snow.forEach((p) => {
         p.drift += dt * 0.4;
@@ -212,9 +279,10 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
         ctx.fillRect(x, y, p.r * dpr, p.r * dpr);
       });
 
-      const sparkle = smoothstep(0.62, 0.9, depth);
+      const sparkle = Math.max(smoothstep(0.62, 0.9, depth) * (1 - under), under);
       if (sparkle > 0.01) {
-        sparks.forEach((s) => {
+        const field = under > 0.2 ? alienSparks : sparks;
+        field.forEach((s) => {
           const blink = Math.pow(Math.max(0, Math.sin(time * s.speed + s.phase)), 6);
           if (blink < 0.02) return;
           const x = s.x * w;
@@ -229,7 +297,7 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
         });
       }
 
-      const bubbleAlpha = 0.85 - depth * 0.55;
+      const bubbleAlpha = (0.85 - depth * 0.55) * (1 - under);
       bubbles.forEach((b) => {
         b.y -= b.speed * dt;
         b.sway += dt * 1.4;
@@ -257,10 +325,19 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
     };
   }, []);
 
+  const takeShovel = () => setShovelTaken(true);
+  const dig = () => {
+    if (!shovelTaken || opened) return;
+    setDigHits((hits) => Math.min(DIG_HITS, hits + 1));
+  };
+
   return (
     <div
       ref={rootRef}
-      className={`water-world ${closing ? "is-closing" : ""}`}
+      className={`water-world ${closing ? "is-closing" : ""} ${shovelTaken && !opened ? "is-holding-shovel" : ""} ${
+        opened ? "is-breached" : ""
+      }`}
+      style={shovelTaken && !opened ? ({ "--shovel-cursor": SHOVEL_CURSOR } as CSSProperties) : undefined}
       data-lenis-prevent
       role="dialog"
       aria-modal="true"
@@ -269,7 +346,18 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
       <canvas ref={canvasRef} className="water-world__canvas" aria-hidden />
 
       <div ref={scrollRef} className="water-world__scroll" style={{ overflowY: closing ? "hidden" : "auto" }}>
-        <div ref={columnRef} className="water-world__column" aria-hidden>
+        <div
+          ref={columnRef}
+          className="water-world__column"
+          style={
+            {
+              height: `${opened ? OCEAN_VH + TUNNEL_VH + UNDER_VH : OCEAN_VH}vh`,
+              "--ocean": `${OCEAN_VH}vh`,
+              "--tunnel": `${TUNNEL_VH}vh`,
+              "--under": `${UNDER_VH}vh`,
+            } as CSSProperties
+          }
+        >
           <Swimmer top={40} speed={0.07} width="clamp(9rem, 18vw, 15rem)">
             <School body="#ffd23f" fin="#ffab1f" belly="#fff3b0" />
           </Swimmer>
@@ -315,11 +403,60 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
           </Swimmer>
           <Jelly top={1340} left="62%" width="clamp(3.5rem, 6vw, 5rem)" edge="#b15cff" core="#f0c8ff" delay={-2.5} />
 
-          <Seafloor />
+          <Seafloor
+            shovelTaken={shovelTaken}
+            digHits={digHits}
+            opened={opened}
+            takeLabel={t.takeShovel}
+            digLabel={t.dig}
+            needShovelLabel={t.needShovel}
+            onTakeShovel={takeShovel}
+            onDig={dig}
+          />
+
+          {opened && <Tunnel />}
+
+          {opened && (
+            <div className="ww-under" aria-hidden>
+              <AlienJelly top={80} left="14%" width="clamp(4.5rem, 8vw, 7rem)" />
+              <AlienJelly top={140} left="74%" width="clamp(3.2rem, 6vw, 5rem)" delay={-2} />
+              <Swimmer top={210} speed={0.04} width="clamp(10rem, 18vw, 16rem)">
+                <AlienFish />
+              </Swimmer>
+              <Swimmer top={280} speed={0.028} dir="left" width="clamp(16rem, 32vw, 26rem)">
+                <Eel />
+              </Swimmer>
+              <Swimmer top={360} speed={0.05} dir="left" width="clamp(8rem, 14vw, 12rem)">
+                <School body="#2a1040" fin="#1a0828" belly="#3a1860" glow="#9dff6a" />
+              </Swimmer>
+              <AlienJelly top={430} left="22%" width="clamp(3.6rem, 6vw, 5.4rem)" delay={-1.4} />
+              <Swimmer top={500} speed={0.026} width="clamp(11rem, 18vw, 16rem)">
+                <Anglerfish />
+              </Swimmer>
+              <Swimmer top={580} speed={0.034} dir="left" width="clamp(18rem, 34vw, 28rem)">
+                <Eel />
+              </Swimmer>
+              <AlienJelly top={650} left="68%" width="clamp(4rem, 7vw, 6rem)" delay={-3} />
+              <Swimmer top={720} speed={0.045} width="clamp(9rem, 16vw, 13rem)">
+                <AlienFish />
+              </Swimmer>
+              <TreasureFloor />
+            </div>
+          )}
         </div>
       </div>
 
       <div className="water-world__vignette" aria-hidden />
+
+      {shovelTaken && !opened && (
+        <div className="water-world__held" aria-hidden>
+          <svg viewBox="0 0 48 140">
+            <path d="M16 10 Q24 -2 32 10" fill="none" stroke="#8a5a32" strokeWidth="5" strokeLinecap="round" />
+            <rect x="21" y="10" width="6" height="86" rx="3" fill="#8a5a32" />
+            <path d="M10 92 L38 92 L34 126 Q24 136 14 126 Z" fill="#9aa3ad" stroke="#4d5560" strokeWidth="2" />
+          </svg>
+        </div>
+      )}
 
       <button
         ref={closeButton}

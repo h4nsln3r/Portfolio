@@ -5,13 +5,15 @@ $toggle-top: 2rem;
 $toggle-right: 1.25rem;
 $toggle-right-wide: 3rem;
 $toggle-size: 3rem;
+$cv-gap: 0.7rem;
+$cv-width: 4.6rem;
 
 .header {
   display: flex;
   justify-content: space-between;
   gap: 1.5rem;
   align-items: center;
-  padding: 2rem 1.25rem 1rem;
+  padding: 2rem calc(#{$toggle-right} + #{$toggle-size} + #{$cv-gap} + #{$cv-width} + 0.75rem) 1rem 1.25rem;
   min-height: $toggle-size;
 
   &--overlay {
@@ -58,6 +60,58 @@ $toggle-size: 3rem;
 
   &__title-link {
     text-decoration: none;
+  }
+
+  &__cv {
+    position: fixed;
+    top: $toggle-top;
+    right: calc(#{$toggle-right} + #{$toggle-size} + #{$cv-gap});
+    z-index: 110;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $cv-width;
+    height: $toggle-size;
+    padding: 0 1.15rem;
+    border: 1px solid rgba(138, 243, 255, 0.85);
+    border-radius: 999px;
+    background: $primary-color;
+    color: $secondary-color;
+    font-family: "Chakra Petch", "Segoe UI", sans-serif;
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    box-shadow: 0 0 18px rgba(138, 243, 255, 0.32);
+    transition:
+      transform 300ms ease,
+      box-shadow 300ms ease,
+      background 300ms ease,
+      opacity 250ms ease,
+      visibility 250ms ease;
+
+    &:hover {
+      transform: translateY(-1px);
+      background: #b6f8ff;
+      box-shadow: 0 0 24px rgba(138, 243, 255, 0.5);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $text-color;
+      outline-offset: 3px;
+    }
+
+    &--active {
+      box-shadow: 0 0 0 2px rgba(9, 8, 19, 0.35), 0 0 22px rgba(138, 243, 255, 0.45);
+    }
+
+    &--hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
   }
 }
 
@@ -313,6 +367,7 @@ $toggle-size: 3rem;
 }
 
 @media print {
+  .header__cv,
   .menu-toggle,
   .menu-overlay {
     display: none !important;
@@ -327,7 +382,8 @@ $toggle-size: 3rem;
     background: #000208;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 
-    .menu-toggle {
+    .menu-toggle,
+    .header__cv {
       position: absolute;
     }
   }
@@ -335,11 +391,15 @@ $toggle-size: 3rem;
 
 @media (min-width: 768px) {
   .header {
-    padding: 2rem 3rem 1rem;
+    padding: 2rem calc(#{$toggle-right-wide} + #{$toggle-size} + #{$cv-gap} + #{$cv-width} + 0.75rem) 1rem 3rem;
   }
 
   .menu-toggle {
     right: $toggle-right-wide;
+  }
+
+  .header__cv {
+    right: calc(#{$toggle-right-wide} + #{$toggle-size} + #{$cv-gap});
   }
 
   .menu-overlay {
