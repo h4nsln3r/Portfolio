@@ -756,7 +756,7 @@ export const Seafloor = ({
   );
 };
 
-const TUNNEL_LEDGES = [8, 18, 29, 41, 53, 64, 76, 87];
+const TUNNEL_LEDGES = [8, 18, 29, 41, 53, 64, 76, 84];
 
 export const Tunnel = () => (
   <div className="ww-tunnel" aria-hidden>
@@ -850,6 +850,115 @@ export const AlienJelly = ({ top, left, width, delay = 0 }: { top: number; left:
         </g>
       </svg>
     </div>
+  );
+};
+
+export const RainbowFish = () => {
+  const body = useSvgId();
+  const belly = useSvgId();
+  return (
+    <svg viewBox="0 0 440 210" className="ww-creature ww-rainbow">
+      <defs>
+        <linearGradient id={body} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff4fd8" />
+          <stop offset="0.28" stopColor="#ffb703" />
+          <stop offset="0.52" stopColor="#3dff9a" />
+          <stop offset="0.76" stopColor="#3dc8ff" />
+          <stop offset="1" stopColor="#8b5cff" />
+        </linearGradient>
+        <linearGradient id={belly} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff4b0" />
+          <stop offset="1" stopColor="#ff9ad5" />
+        </linearGradient>
+      </defs>
+      <g className="ww-tail">
+        <path d="M92 108 L18 42 Q48 108 16 172 Z" fill="#ff4fd8" />
+        <path d="M92 108 L38 70 Q58 108 36 146 Z" fill="#ffe14a" />
+      </g>
+      <path d="M168 48 Q230 -8 292 52 Z" fill="#3dff9a" />
+      <path d="M188 42 Q230 8 268 46" fill="#3dc8ff" />
+      <ellipse cx="236" cy="112" rx="128" ry="62" fill={`url(#${body})`} />
+      <path d="M128 128 Q236 188 348 124 Q236 158 128 128 Z" fill={`url(#${belly})`} opacity="0.9" />
+      <path d="M150 86 Q236 62 330 90" fill="none" stroke="#fff" strokeWidth="7" opacity="0.28" />
+      <circle cx="168" cy="96" r="9" fill="#ffe14a" />
+      <circle cx="198" cy="78" r="7" fill="#ff4fd8" />
+      <circle cx="232" cy="72" r="8" fill="#3dc8ff" />
+      <circle cx="268" cy="80" r="6.5" fill="#3dff9a" />
+      <circle cx="300" cy="98" r="7.5" fill="#ffb703" />
+      <g className="ww-rainbow__antenna">
+        <path d="M292 58 Q318 8 352 22" fill="none" stroke="#ffe14a" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="356" cy="22" r="9" fill="#ff4fd8" className="ww-glow-dot" />
+        <path d="M318 54 Q338 18 368 40" fill="none" stroke="#3dff9a" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="372" cy="42" r="7" fill="#3dc8ff" className="ww-glow-dot" />
+      </g>
+      <ellipse cx="318" cy="100" rx="18" ry="20" fill="#fff" />
+      <ellipse cx="348" cy="108" rx="14" ry="16" fill="#fff" />
+      <circle cx="322" cy="104" r="9" fill="#1a0830" />
+      <circle cx="350" cy="111" r="7" fill="#1a0830" />
+      <circle cx="325" cy="100" r="3.2" fill="#fff" />
+      <circle cx="352.5" cy="108" r="2.4" fill="#fff" />
+      <path d="M338 138 Q362 158 386 132" fill="none" stroke="#7a1848" strokeWidth="5" strokeLinecap="round" />
+      <path d="M352 142 Q364 168 378 146" fill="#ff5a8a" />
+      <g className="ww-fin">
+        <path d="M230 138 Q196 188 262 168 Z" fill="#ffe14a" />
+      </g>
+    </svg>
+  );
+};
+
+export const AbyssMonster = () => {
+  const body = useSvgId();
+  const maw = useSvgId();
+  return (
+    <svg viewBox="0 0 400 230" className="ww-creature ww-monster">
+      <defs>
+        <linearGradient id={body} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2a1030" />
+          <stop offset="0.55" stopColor="#120814" />
+          <stop offset="1" stopColor="#07040a" />
+        </linearGradient>
+        <radialGradient id={maw} cx="0.5" cy="0.4" r="0.7">
+          <stop offset="0" stopColor="#6a1020" />
+          <stop offset="1" stopColor="#1a0408" />
+        </radialGradient>
+      </defs>
+      <g className="ww-tail">
+        <path d="M78 118 L8 62 Q36 118 10 176 Z" fill="#1a0a1c" />
+      </g>
+      {[
+        [118, 58],
+        [156, 42],
+        [198, 36],
+        [240, 42],
+        [278, 56],
+      ].map(([x, y]) => (
+        <path key={x} d={`M${x} ${y + 28} L${x - 8} ${y} L${x + 10} ${y + 26} Z`} fill="#3a1838" />
+      ))}
+      <path
+        d="M70 120 C 78 58, 150 28, 230 40 C 300 50, 348 86, 356 122 C 350 168, 292 198, 214 200 C 132 202, 68 168, 70 120 Z"
+        fill={`url(#${body})`}
+      />
+      <path d="M96 138 Q200 188 330 140 Q210 176 96 138 Z" fill="#1c0c18" opacity="0.8" />
+      <g className="ww-monster__jaw">
+        <path d="M248 118 Q318 108 372 128 Q348 176 292 186 Q250 176 248 118 Z" fill={`url(#${maw})`} />
+        <path d="M258 124 l8 22 l8 -20 l8 24 l8 -22 l8 20 l8 -18 l8 22 l8 -16" fill="none" stroke="#f2efe6" strokeWidth="3.2" strokeLinejoin="round" />
+        <path d="M262 168 l8 -20 l8 18 l8 -22 l8 20 l8 -18 l8 16 l8 -14" fill="none" stroke="#e8e0d0" strokeWidth="3" strokeLinejoin="round" />
+      </g>
+      <circle cx="214" cy="86" r="11" fill="#3a0810" />
+      <circle cx="248" cy="78" r="13" fill="#3a0810" />
+      <circle cx="282" cy="86" r="10" fill="#3a0810" />
+      <circle cx="216" cy="86" r="5.5" fill="#ff2a3a" className="ww-glow-dot" />
+      <circle cx="250" cy="78" r="6.5" fill="#ffef6a" className="ww-glow-dot" />
+      <circle cx="284" cy="86" r="5" fill="#ff2a3a" className="ww-glow-dot" />
+      <circle cx="218" cy="84" r="1.8" fill="#fff" />
+      <circle cx="252" cy="76" r="2" fill="#fff" />
+      <path d="M188 108 Q230 96 268 112" fill="none" stroke="#5a2038" strokeWidth="3" opacity="0.7" />
+      <g className="ww-monster__arms">
+        <path d="M150 168 Q128 214 168 206" fill="none" stroke="#2a1028" strokeWidth="10" strokeLinecap="round" />
+        <path d="M188 176 Q176 222 214 210" fill="none" stroke="#2a1028" strokeWidth="9" strokeLinecap="round" />
+        <path d="M226 174 Q248 220 214 214" fill="none" stroke="#241022" strokeWidth="8" strokeLinecap="round" />
+      </g>
+    </svg>
   );
 };
 

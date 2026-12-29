@@ -6,12 +6,14 @@ import { useLang, type Lang } from "../../i18n/language";
 import { makeBubbleSprite, smoothstep } from "./bubbleSprite";
 import { createSwimmers } from "./swimming";
 import {
+  AbyssMonster,
   AlienFish,
   AlienJelly,
   Anglerfish,
   BigFish,
   Clownfish,
   Eel,
+  RainbowFish,
   Jelly,
   Octopus,
   Pufferfish,
@@ -423,21 +425,27 @@ const WaterWorld = ({ closing, onClose }: WaterWorldProps) => {
               <Swimmer top={210} speed={0.04} width="clamp(10rem, 18vw, 16rem)">
                 <AlienFish />
               </Swimmer>
-              <Swimmer top={280} speed={0.028} dir="left" width="clamp(16rem, 32vw, 26rem)">
+              <Swimmer top={270} speed={0.028} dir="left" width="clamp(16rem, 32vw, 26rem)">
                 <Eel />
               </Swimmer>
-              <Swimmer top={360} speed={0.05} dir="left" width="clamp(8rem, 14vw, 12rem)">
+              <Swimmer top={330} speed={0.016} width="clamp(22rem, 54vw, 44rem)">
+                <RainbowFish />
+              </Swimmer>
+              <Swimmer top={430} speed={0.05} dir="left" width="clamp(8rem, 14vw, 12rem)">
                 <School body="#2a1040" fin="#1a0828" belly="#3a1860" glow="#9dff6a" />
               </Swimmer>
-              <AlienJelly top={430} left="22%" width="clamp(3.6rem, 6vw, 5.4rem)" delay={-1.4} />
-              <Swimmer top={500} speed={0.026} width="clamp(11rem, 18vw, 16rem)">
+              <AlienJelly top={490} left="22%" width="clamp(3.6rem, 6vw, 5.4rem)" delay={-1.4} />
+              <Swimmer top={540} speed={0.026} width="clamp(11rem, 18vw, 16rem)">
                 <Anglerfish />
               </Swimmer>
-              <Swimmer top={580} speed={0.034} dir="left" width="clamp(18rem, 34vw, 28rem)">
+              <Swimmer top={600} speed={0.034} dir="left" width="clamp(18rem, 34vw, 28rem)">
                 <Eel />
               </Swimmer>
-              <AlienJelly top={650} left="68%" width="clamp(4rem, 7vw, 6rem)" delay={-3} />
-              <Swimmer top={720} speed={0.045} width="clamp(9rem, 16vw, 13rem)">
+              <Swimmer top={660} speed={0.014} dir="left" width="clamp(20rem, 48vw, 40rem)">
+                <AbyssMonster />
+              </Swimmer>
+              <AlienJelly top={740} left="68%" width="clamp(4rem, 7vw, 6rem)" delay={-3} />
+              <Swimmer top={790} speed={0.045} width="clamp(9rem, 16vw, 13rem)">
                 <AlienFish />
               </Swimmer>
               <TreasureFloor />

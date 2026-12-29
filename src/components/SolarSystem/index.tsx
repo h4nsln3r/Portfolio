@@ -10,12 +10,22 @@ import DiveBubbles from "./DiveBubbles";
 import { onLandingRequest, onOverviewRequest } from "./landing";
 import { scrollSpaceToTop, setSpaceScrollLocked } from "../../hooks/useSpaceScroll";
 import { markReady } from "../Preloader/loading";
+import { Link } from "react-router-dom";
 import { useLang, type Lang } from "../../i18n/language";
 import "./solarsystem.scss";
 
 const copy: Record<
   Lang,
-  { role: string; place: string; planet: string; land: string; dive: string; label: string }
+  {
+    role: string;
+    place: string;
+    planet: string;
+    land: string;
+    dive: string;
+    label: string;
+    cv: string;
+    cvLabel: string;
+  }
 > = {
   sv: {
     role: "Webbutvecklare",
@@ -24,6 +34,8 @@ const copy: Record<
     land: "Tryck för att landa",
     dive: "Tryck för att dyka",
     label: "Solsystem",
+    cv: "CV",
+    cvLabel: "Öppna CV",
   },
   en: {
     role: "Web Developer",
@@ -32,6 +44,8 @@ const copy: Record<
     land: "Click to land",
     dive: "Click to dive",
     label: "Solar system",
+    cv: "CV",
+    cvLabel: "Open CV",
   },
 };
 
@@ -297,6 +311,9 @@ const SolarSystem = () => {
             <span className="solar__role">{t.role}</span>
             <span className="solar__place">{t.place}</span>
           </h1>
+          <Link to="/cv" className="header__cv solar__cv" aria-label={t.cvLabel}>
+            {t.cv}
+          </Link>
         </div>
         <TargetReadout target={isInteractive ? readoutTarget : null} />
       </div>
